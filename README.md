@@ -70,7 +70,6 @@ Reproduce locally with `./.venv/bin/python benchmarks/bench_congestion_storm.py`
 
 ```text
 pigou 24-Agent Congestion Storm Benchmark (300 epochs, 2 fan-out storms)
-Runtime: 13.48 ms | Peak kantor shadow price lambda_t: 0.00040
 ------------------------------------------------------------------------------------
 Controller                 Realized Welfare   Urgent Admitted     429 Storms
 ------------------------------------------------------------------------------------
@@ -79,6 +78,10 @@ Unpriced FIFO + Retries             48818.3           100.00%          11295
 Static Per-Agent Quota              16016.6            11.62%              0
 ------------------------------------------------------------------------------------
 ```
+
+<!-- bench-provenance:start -->
+> **Library time:** median **60.25 ms** (IQR 40.56–170.80 ms) over 5 runs · wall time 163.58 ms · Apple M3 Max · rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew) · Python 3.12.7 · outcome lines verified identical across all runs · [raw results](./benchmarks/results/latest.json)
+<!-- bench-provenance:end -->
 
 ---
 

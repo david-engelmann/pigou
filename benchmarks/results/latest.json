@@ -1,0 +1,32 @@
+{
+  "bench_script": "benchmarks/bench_congestion_storm.py",
+  "iqr_library_ms": [
+    40.56,
+    170.8
+  ],
+  "machine": {
+    "cpu": "Apple M3 Max",
+    "loadavg": [
+      112.26904296875,
+      103.4033203125,
+      115.544921875
+    ],
+    "platform": "macOS-14.6-arm64-arm-64bit",
+    "python": "3.12.7",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+  },
+  "measured_at_parent_sha": "staged-in-scratch",
+  "measured_on": "2026-11-28",
+  "median_library_ms": 60.25,
+  "median_wall_ms": 163.58,
+  "repo": "pigou",
+  "runs_library_ms": [
+    60.25,
+    210.68,
+    130.92,
+    29.94,
+    51.18
+  ],
+  "stdout": "pigou 24-Agent Congestion Storm Benchmark (300 epochs, 2 fan-out storms)\nRuntime: 60.25 ms | Peak kantor shadow price lambda_t: 0.00040\nWall time: 163.58 ms (incl. baselines & data generation)\n------------------------------------------------------------------------------------\nController                 Realized Welfare   Urgent Admitted     429 Storms\n------------------------------------------------------------------------------------\npigou (EIP-1559 + tips)             65220.1           100.00%              0\nUnpriced FIFO + Retries             48818.3           100.00%          11295\nStatic Per-Agent Quota              16016.6            11.62%              0\n------------------------------------------------------------------------------------\n",
+  "version": "0.1.0"
+}

@@ -25,6 +25,7 @@ def u01(seed: int) -> float:
 
 
 def run_benchmark() -> None:
+    t_wall0 = time.perf_counter()
     n_epochs = 300
     n_agents = 24
     tpm_cap = 168_000.0
@@ -36,6 +37,7 @@ def run_benchmark() -> None:
     epochs_data: list[list[tuple[str, int, bool, float, float, float, float]]] = []
     epochs_reqs: list[list[pigou.AdmissionRequest]] = []
     total_urgent_generated = 0
+    lib_s = 0.0
     for ep in range(n_epochs):
         in_storm = (60 <= ep < 110) or (180 <= ep < 230)
         batch: list[tuple[str, int, bool, float, float, float, float]] = []
@@ -63,20 +65,20 @@ def run_benchmark() -> None:
                     tip = 0.25 * u01(s + 6)
                 rid = f"e{ep}_a{ag}_{r_idx}"
                 batch.append((rid, ag, is_urgent, val, tpm, kv, tip))
-                req_batch.append(
-                    pigou.AdmissionRequest(
-                        rid,
-                        value=val,
-                        demands={"input_tpm": tpm, "kv_blocks": kv, "tool_slots": 1.0},
-                        priority_tip=tip,
-                    )
+                t_lib = time.perf_counter()
+                req = pigou.AdmissionRequest(
+                    rid,
+                    value=val,
+                    demands={"input_tpm": tpm, "kv_blocks": kv, "tool_slots": 1.0},
+                    priority_tip=tip,
                 )
+                lib_s += time.perf_counter() - t_lib
+                req_batch.append(req)
         epochs_data.append(batch)
         epochs_reqs.append(req_batch)
 
-    t0 = time.perf_counter()
-
     # 1. pigou EIP-1559 multi-resource controller
+    t_lib = time.perf_counter()
     dims = [
         pigou.ResourceDimension(
             "input_tpm",
@@ -107,6 +109,7 @@ def run_benchmark() -> None:
         ),
     ]
     ctrl = pigou.CongestionController(dims, base_token_price=0.00005)
+    lib_s += time.perf_counter() - t_lib
     pigou_welfare = 0.0
     pigou_urgent_admitted = 0
     pigou_429s = 0
@@ -114,16 +117,18 @@ def run_benchmark() -> None:
 
     for batch, reqs in zip(epochs_data, epochs_reqs):
         urgent_lookup = {rid: urg for rid, _, urg, _, _, _, _ in batch}
+        t_lib = time.perf_counter()
         res = ctrl.clear_epoch(reqs, enforce_hard_caps=True)
+        lam = ctrl.kantor_shadow_price({"input_tpm": 1.0, "kv_blocks": 1.0 / 256.0})
+        lib_s += time.perf_counter() - t_lib
         pigou_welfare += res.realized_net_welfare
         for aid in res.admitted_ids:
             if urgent_lookup[aid]:
                 pigou_urgent_admitted += 1
-        lam = ctrl.kantor_shadow_price({"input_tpm": 1.0, "kv_blocks": 1.0 / 256.0})
         if lam > peak_lambda:
             peak_lambda = lam
 
-    elapsed_ms = (time.perf_counter() - t0) * 1000.0
+    elapsed_ms = lib_s * 1000.0
 
     # 2. Unpriced FIFO + 429 Retry Storm (overflowing requests fail with 429, burning 25% preflight/retry
     # gateway overhead and re-entering front of next epoch's retry queue up to 2 times)
@@ -186,10 +191,12 @@ def run_benchmark() -> None:
     pigou_urg_pct = 100.0 * pigou_urgent_admitted / max(1, total_urgent_generated)
     fifo_urg_pct = 100.0 * fifo_urgent_admitted / max(1, total_urgent_generated)
     static_urg_pct = 100.0 * static_urgent_admitted / max(1, total_urgent_generated)
+    wall_ms = (time.perf_counter() - t_wall0) * 1000.0
 
     print(
         f"pigou 24-Agent Congestion Storm Benchmark (300 epochs, 2 fan-out storms)\n"
         f"Runtime: {elapsed_ms:.2f} ms | Peak kantor shadow price lambda_t: {peak_lambda:.5f}\n"
+        f"Wall time: {wall_ms:.2f} ms (incl. baselines & data generation)\n"
         f"------------------------------------------------------------------------------------\n"
         f"{'Controller':<26} {'Realized Welfare':>16} {'Urgent Admitted':>17} {'429 Storms':>14}\n"
         f"------------------------------------------------------------------------------------\n"
