@@ -70,7 +70,7 @@ Reproduce locally with `./.venv/bin/python benchmarks/bench_congestion_storm.py`
 
 ```text
 pigou 24-Agent Congestion Storm Benchmark (300 epochs, 2 fan-out storms)
-Runtime: 65.80 ms | Peak kantor shadow price lambda_t: 0.00040
+Runtime: 13.48 ms | Peak kantor shadow price lambda_t: 0.00040
 ------------------------------------------------------------------------------------
 Controller                 Realized Welfare   Urgent Admitted     429 Storms
 ------------------------------------------------------------------------------------
@@ -96,6 +96,7 @@ Static Per-Agent Quota              16016.6            11.62%              0
 | [**`myerson`**](https://github.com/david-engelmann/myerson) | Counterfactual DAG Shapley & Agent Pruning | Order-ideal Harsanyi attribution, synergy matrices & deadweight subagent pruning. |
 | [**`vickrey`**](https://github.com/david-engelmann/vickrey) | Second-Score Auctions, VCG & Escrows | Multi-attribute subagent procurement & Holmström–Laffont anti-shirking bonds. |
 | [**`kamenica`**](https://github.com/david-engelmann/kamenica) | Rational Inattention & Persuasion Auditing | Blahut–Arimoto telemetry compression & selective-disclosure sycophancy detection. |
+| [**`walras`**](https://github.com/david-engelmann/walras) | Fisher DRF & Arrow–Debreu General Equilibrium | Multi-resource Eisenberg–Gale / Leontief DRF shadow prices & 11-crate full-stack clearing. |
 
 ---
 

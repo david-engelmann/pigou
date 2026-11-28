@@ -47,13 +47,13 @@
 
   <g>
     <text x="28" y="104" fill="#CBD5E1" class="mono l0">pigou 24-Agent Congestion Storm Benchmark (300 epochs, 2 fan-out storms)</text>
-    <text x="28" y="126" fill="#CBD5E1" class="mono l1">Runtime: 65.80 ms | Peak kantor shadow price lambda_t: 0.00040</text>
+    <text x="28" y="126" fill="#CBD5E1" class="mono l1">Runtime: 13.48 ms | Peak kantor shadow price lambda_t: 0.00040</text>
     <text x="28" y="148" fill="#CBD5E1" class="mono l2">------------------------------------------------------------------------------------</text>
     <text x="28" y="170" fill="#CBD5E1" class="mono l3">Controller                 Realized Welfare   Urgent Admitted     429 Storms</text>
     <text x="28" y="192" fill="#CBD5E1" class="mono l4">------------------------------------------------------------------------------------</text>
     <text x="28" y="214" fill="#10B981" class="mono l5">pigou (EIP-1559 + tips)             65220.1           100.00%              0</text>
     <text x="28" y="236" fill="#F87171" class="mono l6">Unpriced FIFO + Retries             48818.3           100.00%          11295</text>
     <text x="28" y="258" fill="#CBD5E1" class="mono l7">Static Per-Agent Quota              16016.6            11.62%              0</text>
-    <text x="28" y="280" fill="#6EE7B7" class="mono l8">✓ +-100.0% welfare vs FIFO retry storm &amp; 0 HTTP 429s (65.80 ms)</text>
+    <text x="28" y="280" fill="#6EE7B7" class="mono l8">✓ +-100.0% welfare vs FIFO retry storm &amp; 0 HTTP 429s (13.48 ms)</text>
   </g>
 </svg>
