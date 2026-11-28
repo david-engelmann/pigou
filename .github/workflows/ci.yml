@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTDOCFLAGS: -D warnings
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Run Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Check WebAssembly target compatibility
+        run: cargo check -p pigou --target wasm32-unknown-unknown
+      - name: Build Rustdoc without warnings
+        run: cargo doc --no-deps -p pigou
+      - name: Run Rust unit & doc tests
+        run: cargo test --workspace
+      - name: Run Rust quickstart example
+        run: cargo run -p pigou --example quickstart
+      - name: Install Python build, typecheck & test tools
+        run: |
+          python -m venv .venv
+          ./.venv/bin/pip install maturin pytest mypy
+      - name: Build release Python extension & sdist
+        run: |
+          ./.venv/bin/maturin develop --release --manifest-path crates/pigou-py/Cargo.toml
+          ./.venv/bin/maturin sdist --manifest-path crates/pigou-py/Cargo.toml --out dist
+      - name: Verify C-extension .pyi stubs with stubtest & mypy --strict
+        run: |
+          ./.venv/bin/python -m mypy.stubtest pigou
+          ./.venv/bin/mypy --strict tests/ examples/ benchmarks/
+      - name: Run pytest, quickstart & reproducible benchmark
+        run: |
+          ./.venv/bin/pytest tests/ -v
+          ./.venv/bin/python examples/quickstart.py
+          ./.venv/bin/python benchmarks/bench_congestion_storm.py

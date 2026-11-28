@@ -1,0 +1,145 @@
+"""Test suite for pigou EIP-1559 shadow pricing, Naor queue tolls, and Kelly fairness."""
+
+from __future__ import annotations
+
+import math
+import pickle
+
+import pytest
+
+import pigou
+
+
+def test_eip1559_target_stationarity_and_kantor_bridge() -> None:
+    dims = [
+        pigou.ResourceDimension(
+            "input_tpm",
+            capacity=100_000.0,
+            target_utilization=0.80,
+            min_price=1e-6,
+            max_price=10.0,
+            step_size=0.125,
+            initial_price=0.002,
+        ),
+        pigou.ResourceDimension(
+            "kv_blocks",
+            capacity=512.0,
+            target_utilization=0.75,
+            min_price=1e-4,
+            max_price=50.0,
+            step_size=0.125,
+            initial_price=0.10,
+        ),
+    ]
+    ctrl = pigou.CongestionController(dims, base_token_price=0.0005)
+    assert ctrl.epoch == 0
+
+    # Stationary load: 80,000 TPM and 384 KV blocks
+    q1 = ctrl.observe_epoch({"input_tpm": 80_000.0, "kv_blocks": 384.0})
+    assert math.isclose(q1.resource_prices["input_tpm"], 0.002, rel_tol=0.0, abs_tol=1e-15)
+    assert math.isclose(q1.resource_prices["kv_blocks"], 0.10, rel_tol=0.0, abs_tol=1e-15)
+    assert q1.overloaded_resources == []
+
+    # Overload TPM to 100,000 -> exp(0.125 * 0.25)
+    q2 = ctrl.observe_epoch({"input_tpm": 100_000.0, "kv_blocks": 384.0})
+    assert math.isclose(
+        q2.resource_prices["input_tpm"],
+        0.002 * math.exp(0.125 * 0.25),
+        rel_tol=0.0,
+        abs_tol=1e-15,
+    )
+    assert q2.overloaded_resources == ["input_tpm"]
+
+    # Weighted kantor shadow price
+    lam = ctrl.kantor_shadow_price({"input_tpm": 1.0, "kv_blocks": 1.0 / 256.0})
+    expected = 0.0005 + q2.resource_prices["input_tpm"] + q2.resource_prices["kv_blocks"] / 256.0
+    assert math.isclose(lam, expected, rel_tol=0.0, abs_tol=1e-15)
+
+
+def test_clear_epoch_sheds_below_fee_and_enforces_hard_cap() -> None:
+    dim = pigou.ResourceDimension(
+        "slots", capacity=2.0, target_utilization=0.50, initial_price=5.0
+    )
+    ctrl = pigou.CongestionController([dim])
+
+    reqs = [
+        pigou.AdmissionRequest("spam", value=3.0, demands={"slots": 1.0}, priority_tip=0.0),
+        pigou.AdmissionRequest("low_tip", value=20.0, demands={"slots": 1.0}, priority_tip=1.0),
+        pigou.AdmissionRequest("high_tip", value=20.0, demands={"slots": 1.0}, priority_tip=4.0),
+        pigou.AdmissionRequest("mid_tip", value=20.0, demands={"slots": 1.0}, priority_tip=2.5),
+    ]
+    res = ctrl.clear_epoch(reqs, enforce_hard_caps=True)
+    assert res.rejected_below_fee == 1
+    assert res.rejected_capacity == 1
+    assert set(res.admitted_ids) == {"high_tip", "mid_tip"}
+    assert res.admitted_usage["slots"] == 2.0
+
+    by_id = {d.request_id: d for d in res.decisions}
+    assert by_id["spam"].rejection_reason == "below_base_fee"
+    assert by_id["low_tip"].rejection_reason == "capacity_exhausted"
+    assert by_id["high_tip"].admitted and math.isclose(by_id["high_tip"].total_payment, 9.0)
+    # Admitted usage (2.0) exceeded target load (1.0), so next shadow price rose!
+    assert res.next_quote.resource_prices["slots"] > 5.0
+
+
+def test_naor_queue_toll_incentive_compatibility() -> None:
+    sched = pigou.naor_toll(
+        arrival_rate=12.0, service_rate=10.0, service_reward=15.0, waiting_cost=10.0
+    )
+    assert sched.selfish_threshold == 15
+    assert 0 < sched.optimal_threshold < sched.selfish_threshold
+    assert sched.social_welfare_optimal > sched.social_welfare_selfish
+    assert sched.deadweight_loss_recovered > 0.0
+
+    # Verify toll implements n_soc: joining at n = n_soc - 1 is non-negative, joining at n = n_soc is negative
+    step_cost = 10.0 / 10.0
+    join_at_opt_minus_1 = 15.0 - sched.optimal_threshold * step_cost - sched.optimal_toll
+    join_at_opt = 15.0 - (sched.optimal_threshold + 1) * step_cost - sched.optimal_toll
+    assert join_at_opt_minus_1 >= 0.0
+    assert join_at_opt < 0.0
+
+
+def test_kelly_proportional_fairness_and_bounds() -> None:
+    unbounded = pigou.kelly_allocate([1.0, 2.0, 7.0], capacity=1_000.0)
+    assert math.isclose(unbounded.rates[0], 100.0, rel_tol=1e-9)
+    assert math.isclose(unbounded.rates[1], 200.0, rel_tol=1e-9)
+    assert math.isclose(unbounded.rates[2], 700.0, rel_tol=1e-9)
+
+    bounded = pigou.kelly_allocate(
+        [10.0, 30.0, 60.0],
+        capacity=100.0,
+        min_rates=[20.0, 5.0, 5.0],
+        max_rates=[50.0, 50.0, 40.0],
+    )
+    assert math.isclose(bounded.total_allocated, 100.0, rel_tol=1e-9)
+    assert math.isclose(bounded.rates[0], 20.0, abs_tol=1e-6)
+    assert math.isclose(bounded.rates[1], 40.0, abs_tol=1e-6)
+    assert math.isclose(bounded.rates[2], 40.0, abs_tol=1e-6)
+
+
+def test_pickle_and_binary_snapshot_roundtrip() -> None:
+    dim = pigou.ResourceDimension("tpm", capacity=50_000.0, initial_price=0.005)
+    ctrl = pigou.CongestionController([dim], base_token_price=0.0002)
+    ctrl.observe_epoch({"tpm": 48_000.0})
+
+    restored = pickle.loads(pickle.dumps(ctrl))
+    assert restored.epoch == ctrl.epoch
+    assert restored.quote().resource_prices == ctrl.quote().resource_prices
+
+    with pytest.raises(ValueError, match="corrupted"):
+        pigou.CongestionController.from_bytes(b"BAD!")
+
+
+def test_validation_rejects_nan_inf_and_invalid_bounds() -> None:
+    with pytest.raises(ValueError):
+        pigou.ResourceDimension("", capacity=100.0)
+    with pytest.raises(ValueError):
+        pigou.ResourceDimension("tpm", capacity=float("nan"))
+    with pytest.raises(ValueError):
+        pigou.ResourceDimension("tpm", capacity=100.0, target_utilization=1.0)
+    with pytest.raises(ValueError):
+        pigou.naor_toll(0.0, 10.0, 5.0, 1.0)
+    with pytest.raises(ValueError):
+        pigou.kelly_allocate([1.0, -2.0], capacity=100.0)
+    with pytest.raises(ValueError):
+        pigou.kelly_allocate([1.0, 1.0], capacity=10.0, min_rates=[6.0, 6.0])

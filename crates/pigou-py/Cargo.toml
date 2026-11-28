@@ -1,0 +1,20 @@
+[package]
+name = "pigou-py"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Python bindings for pigou: Pigouvian congestion tolls, EIP-1559 token base-fees, and Naor queue admission control"
+publish = false
+
+[lib]
+name = "_pigou"
+crate-type = ["cdylib"]
+
+[features]
+extension-module = ["pyo3/extension-module"]
+
+[dependencies]
+pigou = { path = "../pigou" }
+pyo3 = { version = "0.24", features = ["abi3-py39"] }

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="pigou logo">
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="#0B0F17" stroke="#1E293B" stroke-width="2"/>
+  <path d="M24,38 C48,38 52,58 70,58 L104,58" fill="none" stroke="#10B981" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M24,90 C48,90 52,70 70,70 L104,70" fill="none" stroke="#10B981" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M24,64 L104,64" fill="none" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+  <rect x="66" y="28" width="8" height="72" rx="4" fill="#06B6D4" fill-opacity="0.85"/>
+  <polyline points="30,26 44,32 48,22 58,36" fill="none" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

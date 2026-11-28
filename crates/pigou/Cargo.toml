@@ -1,0 +1,17 @@
+[package]
+name = "pigou"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage = "https://github.com/david-engelmann/pigou"
+documentation = "https://docs.rs/pigou"
+description = "Pigouvian congestion tolls, EIP-1559 token base-fees, and Naor queue admission control"
+readme = "../../README.md"
+keywords = ["congestion-control", "economics", "eip-1559", "queueing", "rate-limiting"]
+categories = ["algorithms", "mathematics", "science"]
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+thiserror = "2.0"

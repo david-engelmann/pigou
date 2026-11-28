@@ -1,0 +1,12 @@
+target/
+__pycache__/
+*.so
+*.pyd
+.venv/
+dist/
+.pytest_cache/
+*.egg-info/
+.ruff_cache/
+.mypy_cache/
+**/*.rs.bk
+*.pdb
