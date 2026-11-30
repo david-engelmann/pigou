@@ -143,3 +143,61 @@ def test_validation_rejects_nan_inf_and_invalid_bounds() -> None:
         pigou.kelly_allocate([1.0, -2.0], capacity=100.0)
     with pytest.raises(ValueError):
         pigou.kelly_allocate([1.0, 1.0], capacity=10.0, min_rates=[6.0, 6.0])
+
+
+def test_naor_welfare_flat_region_consistency() -> None:
+    s = pigou.naor_toll(
+        arrival_rate=6.423458926594728,
+        service_rate=9.378941145484799,
+        service_reward=35.73783522180961,
+        waiting_cost=0.9910577094763143,
+    )
+    assert s.selfish_threshold == 338
+    assert s.optimal_threshold <= s.selfish_threshold
+    assert s.social_welfare_optimal >= s.social_welfare_selfish - 1e-6
+    assert s.toll_low <= s.optimal_toll <= s.toll_high
+
+
+def test_naor_sharp_regime_threshold() -> None:
+    # rho = 2 (overloaded): the social optimum is a small sharp cutoff.
+    s = pigou.naor_toll(
+        arrival_rate=8.0, service_rate=4.0, service_reward=10.0, waiting_cost=1.0
+    )
+    assert s.selfish_threshold == 40
+
+    def welfare(n: int) -> float:
+        if n == 0:
+            return 0.0
+        rho = 2.0
+        w = [rho**k for k in range(n + 1)]
+        z = sum(w)
+        return 10.0 * 8.0 * (1.0 - w[n] / z) - 1.0 * sum(
+            k * x for k, x in enumerate(w)
+        ) / z
+
+    best = max(range(0, 60), key=welfare)
+    assert s.optimal_threshold == best
+    assert math.isclose(s.social_welfare_optimal, welfare(best), rel_tol=1e-9)
+
+
+def test_kelly_closed_form_python() -> None:
+    alloc = pigou.kelly_allocate([1.0, 2.0, 3.0, 4.0], capacity=20.0)
+    for got, want in zip(alloc.rates, [2.0, 4.0, 6.0, 8.0]):
+        assert math.isclose(got, want, abs_tol=1e-9)
+    assert math.isclose(alloc.shadow_price, 0.5, abs_tol=1e-9)
+
+
+def test_price_fixed_point_and_bounds_python() -> None:
+    dim = pigou.ResourceDimension(
+        "cpu", capacity=100.0, target_utilization=0.8,
+        min_price=0.01, max_price=100.0, step_size=0.7, initial_price=1.0,
+    )
+    ctl = pigou.CongestionController([dim], base_token_price=0.0)
+    for _ in range(5):
+        q = ctl.observe_epoch({"cpu": 80.0})
+        assert math.isclose(q.resource_prices["cpu"], 1.0, abs_tol=1e-12)
+    q = ctl.observe_epoch({"cpu": 100.0})
+    assert q.resource_prices["cpu"] > 1.0
+    for _ in range(50):
+        q = ctl.observe_epoch({"cpu": 100.0})
+    assert q.resource_prices["cpu"] <= 100.0
