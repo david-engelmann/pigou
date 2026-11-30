@@ -1,0 +1,22 @@
+# pigou docs
+
+This folder documents the `pigou` crate and its Python bindings. Every page names the function in [`crates/pigou/src/lib.rs`](../crates/pigou/src/lib.rs) that does the work, so you can read the code behind each statement.
+
+| Page | What it covers |
+| :--- | :--- |
+| [api.md](./api.md) | Each public type and function, its inputs, its result fields and the errors it returns |
+| [../README.md](../README.md) | What the crate does, a run from a clone with its real output, and the scope table |
+| [../crates/pigou/examples/quickstart.rs](../crates/pigou/examples/quickstart.rs) | The Rust example shown in the README |
+| [../examples/quickstart.py](../examples/quickstart.py) | The same flow through the Python bindings |
+| [../benchmarks/bench_congestion_storm.py](../benchmarks/bench_congestion_storm.py) | The benchmark script, with recorded results in [../benchmarks/results/latest.json](../benchmarks/results/latest.json) |
+| [../CHANGELOG.md](../CHANGELOG.md) | Changes by release |
+| [../CONTRIBUTING.md](../CONTRIBUTING.md) | Local checks to run before a pull request |
+
+Running `cargo doc --no-deps -p pigou --open` builds the API reference locally from the `///` comments in the source.
+
+## How it works
+
+1. **Prices per resource.** Each `ResourceDimension` has a capacity, a target utilization and a price. After each epoch the price is multiplied by `exp(step_size * (usage - target) / target)` and clamped to `[min_price, max_price]`, so it rises when usage runs above target and falls when it runs below. See `observe_epoch` in [api.md](./api.md#prices).
+2. **Clearing an epoch.** `clear_epoch` charges each request the sum of its demands times the current prices. Requests worth less than that toll are rejected. The rest are ranked by their tip (capped at their surplus) divided by their share of capacity, then admitted in that order while they still fit within capacity when hard caps are on. Prices then update from the usage that was actually admitted, so rejected requests cannot move them. See [api.md](./api.md#clearing-an-epoch).
+3. **Queue admission.** `naor_toll` treats one server as an M/M/1 queue and finds the queue length past which new arrivals should be turned away to maximize total welfare, compared with the longer queue that self-interested arrivals would accept, plus the entry toll that gets them to the shorter cutoff. See [api.md](./api.md#queue-admission).
+4. **Fair shares.** `kelly_allocate` splits a capacity across weighted streams to maximize the weighted sum of log rates, within optional per-stream minimum and maximum rates. See [api.md](./api.md#fair-shares).

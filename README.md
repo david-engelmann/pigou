@@ -16,6 +16,64 @@
 
 ---
 
+`pigou` charges each request a toll equal to its demand on each shared resource times that resource's current price, admits the requests whose value covers the toll in order of tip per unit of capacity used, and then raises or lowers each price by how far admitted usage landed from the target load.
+
+## Run It
+
+From a fresh clone, with a stable Rust toolchain:
+
+```sh
+git clone https://github.com/david-engelmann/pigou
+cd pigou
+cargo run -q -p pigou --example quickstart
+```
+
+Output:
+
+```text
+Admitted: ["interactive_fix"] | Next shadow price: 0.036351
+Naor threshold: n*=13 (vs selfish=80), toll*=9.975
+Kelly TPM shares: [10000.0, 30000.0, 60000.0]
+```
+
+The example is [`crates/pigou/examples/quickstart.rs`](./crates/pigou/examples/quickstart.rs). It clears one epoch with two requests over token and KV-cache capacity, where the low-value retry does not cover its toll and is turned away. It then computes the queue admission cutoff and entry toll for one M/M/1 server, and splits 100,000 tokens per minute across three weighted streams.
+
+## Scope
+
+| In scope | Entry point |
+| :--- | :--- |
+| Per-resource prices that move multiplicatively toward a target utilization, bounded by a minimum and maximum price | `ResourceDimension::new`, `CongestionController::observe_epoch` |
+| Clearing one epoch of multi-resource requests, shedding those whose value is below the toll and packing the rest within hard capacity | `CongestionController::clear_epoch` |
+| Pricing a single request against current prices without changing state | `CongestionController::evaluate_request` |
+| One per-token price for a context compiler, combining a base price with weighted resource prices | `CongestionController::kantor_shadow_price` |
+| Welfare-maximizing admission cutoff and entry toll for an M/M/1 queue | `naor_toll` |
+| Proportional-fair rate split under a capacity with optional per-stream bounds | `kelly_allocate` |
+| Python bindings for the same API | `crates/pigou-py` |
+
+| Out of scope | Notes |
+| :--- | :--- |
+| Measuring usage, enforcing quotas or retrying requests | You report usage and requests, and act on the decisions it returns |
+| Collecting payments | Tolls and tips are computed amounts only |
+| Queue models other than M/M/1 | `naor_toll` assumes Poisson arrivals and exponential service |
+| Networking and persistence | Pure library with `serde` and `thiserror` as its only dependencies, plus byte snapshots via `to_bytes` and `from_bytes` |
+
+## Related Repos
+
+- [`vickrey`](https://github.com/david-engelmann/vickrey) runs procurement auctions and audit escrows for contracted work.
+- [`harsanyi`](https://github.com/david-engelmann/harsanyi) assigns credit to agents in a pipeline and prunes the ones that cost more than they add.
+- [`chow`](https://github.com/david-engelmann/chow) routes work through inspection tiers and spot audits.
+- [`deror`](https://github.com/david-engelmann/deror) allocates shared resources without money.
+
+## Docs
+
+- [docs/README.md](./docs/README.md) is the docs index.
+- [docs/api.md](./docs/api.md) covers each public function, its inputs and its result fields.
+- [CHANGELOG.md](./CHANGELOG.md) lists changes by release.
+- [CONTRIBUTING.md](./CONTRIBUTING.md) lists the local checks.
+- [SECURITY.md](./SECURITY.md) covers reporting a vulnerability.
+
+---
+
 ## Why `pigou` Exists
 
 During traffic spikes or recursive subagent fan-out storms, shared TPM quotas, GPU KV-cache blocks, and tool concurrency slots saturate simultaneously. Unpriced FIFO gateways trigger **HTTP 429 retry storms** that burn preflight overhead on doomed retries, while static per-agent quotas (`C / N`) strand idle capacity whenever only a subset of agents burst.
