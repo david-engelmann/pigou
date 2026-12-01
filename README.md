@@ -88,7 +88,7 @@ Named after **Arthur Cecil Pigou** (1920), `pigou` prices multi-dimensional cong
 
 ![pigou benchmark terminal capture](./assets/demo.svg)
 
-This image is the benchmark's real output. [`docs/demo/capture.py`](./docs/demo/capture.py) runs the command and draws what it prints, so the image can be refreshed after a change with
+This image is the benchmark's real output. [`docs/demo/capture.py`](./docs/demo/capture.py) runs the command and draws what it prints, so the image can be refreshed after a change. With the virtual environment from the Quickstart below active, run
 
 ```sh
 python docs/demo/capture.py --out assets/demo.svg --title "pigou congestion storm benchmark" --shown-command "python benchmarks/bench_congestion_storm.py" -- python benchmarks/bench_congestion_storm.py
