@@ -6,9 +6,7 @@
 
 **Pigouvian congestion tolls, EIP-1559 multi-resource token base-fees, and Naor (1969) queue admission control for multi-agent fleets.**
 
-[![Crates.io](https://img.shields.io/crates/v/pigou.svg?style=flat-square&logo=rust)](https://crates.io/crates/pigou)
-[![PyPI](https://img.shields.io/pypi/v/pigou.svg?style=flat-square&logo=python&logoColor=white)](https://pypi.org/project/pigou/)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20(abi3)-3776AB?style=flat-square&logo=python&logoColor=white)](https://pypi.org/project/pigou/)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20(abi3)-3776AB?style=flat-square&logo=python&logoColor=white)](./crates/pigou-py/pyproject.toml)
 [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-10B981?style=flat-square&logo=rust)](./crates/pigou/src/lib.rs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](./LICENSE)
 
@@ -48,6 +46,8 @@ The example is [`crates/pigou/examples/quickstart.rs`](./crates/pigou/examples/q
 | One per-token price for a context compiler, combining a base price with weighted resource prices | `CongestionController::kantor_shadow_price` |
 | Welfare-maximizing admission cutoff and entry toll for an M/M/1 queue | `naor_toll` |
 | Proportional-fair rate split under a capacity with optional per-stream bounds | `kelly_allocate` |
+| Checking that a price loop settles, given the demand elasticity at its target | `classify_step_size`, `max_stable_step_size`, `CongestionController::stability_report` |
+| Capping one tenant's spend per epoch across its requests | `AdmissionRequest::with_tenant`, `CongestionController::set_tenant_budget` |
 | Python bindings for the same API | `crates/pigou-py` |
 
 | Out of scope | Notes |
@@ -78,7 +78,7 @@ The example is [`crates/pigou/examples/quickstart.rs`](./crates/pigou/examples/q
 
 During traffic spikes or recursive subagent fan-out storms, shared TPM quotas, GPU KV-cache blocks, and tool concurrency slots saturate simultaneously. Unpriced FIFO gateways trigger **HTTP 429 retry storms** that burn preflight overhead on doomed retries, while static per-agent quotas (`C / N`) strand idle capacity whenever only a subset of agents burst.
 
-Named after **Arthur Cecil Pigou** (1920), `pigou` prices multi-dimensional congestion in real time via multiplicative **EIP-1559 / Kelly (1998) shadow prices**, sheds low-value speculative spam before execution, solves **Pinhas Naor's (1969) exact M/M/1 queue admission toll**, and emits live per-token shadow prices `$\lambda_t$` directly into `kantor`.
+Named after **Arthur Cecil Pigou** (1920), `pigou` prices multi-dimensional congestion in real time via multiplicative **EIP-1559 / Kelly (1998) shadow prices**, sheds low-value speculative spam before execution, solves **Pinhas Naor's (1969) exact M/M/1 queue admission toll**, and computes a per-token shadow price `$\lambda_t$` that a context compiler such as `kantor` can read.
 
 ![pigou congestion storm money shot](./assets/money-shot.svg)
 
@@ -86,11 +86,28 @@ Named after **Arthur Cecil Pigou** (1920), `pigou` prices multi-dimensional cong
 
 ## Live Terminal Session
 
-![pigou live terminal session](./assets/demo.svg)
+![pigou benchmark terminal capture](./assets/demo.svg)
+
+This image is the benchmark's real output. [`docs/demo/capture.py`](./docs/demo/capture.py) runs the command and draws what it prints, so the image can be refreshed after a change with
+
+```sh
+python docs/demo/capture.py --out assets/demo.svg --title "pigou congestion storm benchmark" --shown-command "python benchmarks/bench_congestion_storm.py" -- python benchmarks/bench_congestion_storm.py
+```
 
 ---
 
 ## Quickstart
+
+The Python module is built from a clone into a virtual environment.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+pip install maturin
+maturin develop --release --manifest-path crates/pigou-py/Cargo.toml
+```
+
+Then, with that environment active:
 
 ```python
 import pigou
@@ -106,7 +123,16 @@ res = ctrl.clear_epoch([
     pigou.AdmissionRequest("spec_retry", value=0.9, demands={"input_tpm": 8_000.0, "kv_blocks": 28.0}),
 ])
 lambda_t = ctrl.kantor_shadow_price({"input_tpm": 1.0, "kv_blocks": 1.0 / 256.0})
+print(res.admitted_ids, f"{lambda_t:.6f}")
 ```
+
+Output:
+
+```text
+['urgent_fix'] 0.000376
+```
+
+The low-value retry is turned away because its value of 0.9 is below its toll. [`examples/quickstart.py`](./examples/quickstart.py) runs a longer version of this flow.
 
 ---
 
