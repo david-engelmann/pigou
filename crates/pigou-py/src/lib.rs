@@ -97,21 +97,32 @@ pub struct AdmissionRequest {
 #[pymethods]
 impl AdmissionRequest {
     #[new]
-    #[pyo3(signature = (id, value, demands, priority_tip=0.0))]
+    #[pyo3(signature = (id, value, demands, priority_tip=0.0, tenant_id=None))]
     fn new(
         id: String,
         value: f64,
         demands: BTreeMap<String, f64>,
         priority_tip: f64,
+        tenant_id: Option<String>,
     ) -> PyResult<Self> {
-        let inner =
-            core::AdmissionRequest::new(id, value, demands, priority_tip).map_err(to_py_err)?;
+        let inner = match tenant_id {
+            Some(tenant_id) => {
+                core::AdmissionRequest::with_tenant(id, tenant_id, value, demands, priority_tip)
+            }
+            None => core::AdmissionRequest::new(id, value, demands, priority_tip),
+        }
+        .map_err(to_py_err)?;
         Ok(Self { inner })
     }
 
     #[getter]
     fn id(&self) -> &str {
         &self.inner.id
+    }
+
+    #[getter]
+    fn tenant_id(&self) -> &str {
+        &self.inner.tenant_id
     }
 
     #[getter]
@@ -278,6 +289,11 @@ impl EpochClearResult {
     }
 
     #[getter]
+    fn rejected_tenant_budget(&self) -> usize {
+        self.inner.rejected_tenant_budget
+    }
+
+    #[getter]
     fn admitted_usage(&self) -> BTreeMap<String, f64> {
         self.inner.admitted_usage.clone()
     }
@@ -358,6 +374,38 @@ impl CongestionController {
     fn observe_epoch(&mut self, usage: BTreeMap<String, f64>) -> PyResult<EpochQuote> {
         let q = self.inner.observe_epoch(&usage).map_err(to_py_err)?;
         Ok(EpochQuote { inner: q })
+    }
+
+    fn stability_report(
+        &self,
+        elasticities: BTreeMap<String, f64>,
+    ) -> PyResult<Vec<DimensionStability>> {
+        let report = self
+            .inner
+            .stability_report(&elasticities)
+            .map_err(to_py_err)?;
+        Ok(report
+            .into_iter()
+            .map(|inner| DimensionStability { inner })
+            .collect())
+    }
+
+    fn set_tenant_budget(&mut self, tenant_id: String, cap: f64) -> PyResult<()> {
+        self.inner
+            .set_tenant_budget(tenant_id, cap)
+            .map_err(to_py_err)
+    }
+
+    fn tenant_budget(&self, tenant_id: &str) -> Option<f64> {
+        self.inner.tenant_budget(tenant_id)
+    }
+
+    fn remove_tenant_budget(&mut self, tenant_id: &str) -> Option<f64> {
+        self.inner.remove_tenant_budget(tenant_id)
+    }
+
+    fn tenant_budgets(&self) -> BTreeMap<String, f64> {
+        self.inner.tenant_budgets().clone()
     }
 
     fn evaluate_request(&self, request: &AdmissionRequest) -> PyResult<AdmissionDecision> {
@@ -508,6 +556,75 @@ impl KellyAllocation {
     }
 }
 
+#[pyclass(module = "pigou._pigou", frozen)]
+#[derive(Clone)]
+pub struct DimensionStability {
+    inner: core::DimensionStability,
+}
+
+#[pymethods]
+impl DimensionStability {
+    #[getter]
+    fn resource_id(&self) -> &str {
+        &self.inner.resource_id
+    }
+
+    #[getter]
+    fn step_size(&self) -> f64 {
+        self.inner.step_size
+    }
+
+    #[getter]
+    fn elasticity(&self) -> f64 {
+        self.inner.elasticity
+    }
+
+    #[getter]
+    fn gain(&self) -> f64 {
+        self.inner.gain
+    }
+
+    #[getter]
+    fn classification(&self) -> &'static str {
+        self.inner.classification.as_str()
+    }
+
+    #[getter]
+    fn max_stable_step_size(&self) -> f64 {
+        self.inner.max_stable_step_size
+    }
+
+    #[getter]
+    fn max_monotone_step_size(&self) -> f64 {
+        self.inner.max_monotone_step_size
+    }
+
+    fn __repr__(&self) -> String {
+        format!(
+            "DimensionStability(resource_id={:?}, gain={:.4}, classification={:?})",
+            self.inner.resource_id,
+            self.inner.gain,
+            self.inner.classification.as_str()
+        )
+    }
+}
+
+#[pyfunction]
+fn classify_step_size(step_size: f64, elasticity: f64) -> PyResult<&'static str> {
+    let class = core::classify_step_size(step_size, elasticity).map_err(to_py_err)?;
+    Ok(class.as_str())
+}
+
+#[pyfunction]
+fn max_stable_step_size(elasticity: f64) -> PyResult<f64> {
+    core::max_stable_step_size(elasticity).map_err(to_py_err)
+}
+
+#[pyfunction]
+fn max_monotone_step_size(elasticity: f64) -> PyResult<f64> {
+    core::max_monotone_step_size(elasticity).map_err(to_py_err)
+}
+
 #[pyfunction]
 fn naor_toll(
     arrival_rate: f64,
@@ -552,7 +669,11 @@ fn _pigou(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<CongestionController>()?;
     m.add_class::<NaorSchedule>()?;
     m.add_class::<KellyAllocation>()?;
+    m.add_class::<DimensionStability>()?;
     m.add_function(wrap_pyfunction!(naor_toll, m)?)?;
     m.add_function(wrap_pyfunction!(kelly_allocate, m)?)?;
+    m.add_function(wrap_pyfunction!(classify_step_size, m)?)?;
+    m.add_function(wrap_pyfunction!(max_stable_step_size, m)?)?;
+    m.add_function(wrap_pyfunction!(max_monotone_step_size, m)?)?;
     Ok(())
 }
