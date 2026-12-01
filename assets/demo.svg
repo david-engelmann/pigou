@@ -1,56 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" width="880" height="390" role="img" aria-label="pigou live terminal recording">
-  <defs>
-    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0B0F17"/>
-      <stop offset="100%" stop-color="#111827"/>
-    </linearGradient>
-    <style>
-      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; white-space: pre; }
-      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; font-size: 12px; font-weight: 600; }
-      .cmd { animation: cmdFade 11s ease-out infinite; }
-      .cursor { animation: cursorBlink 1s steps(1) infinite; }
-      @keyframes cmdFade { 0%, 4% { opacity: 0; } 8%, 96% { opacity: 1; } 100% { opacity: 0; } }
-      @keyframes cursorBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
-      @keyframes line0 { 0%, 12% { opacity: 0; transform: translateY(3px); } 15%, 96% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; } }
-      @keyframes line1 { 0%, 20% { opacity: 0; transform: translateY(3px); } 23%, 96% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; } }
-      @keyframes line2 { 0%, 28% { opacity: 0; transform: translateY(3px); } 31%, 96% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; } }
-      @keyframes line3 { 0%, 36% { opacity: 0; transform: translateY(3px); } 39%, 96% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; } }
-      @keyframes line4 { 0%, 44% { opacity: 0; transform: translateY(3px); } 47%, 96% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; } }
-      @keyframes line5 { 0%, 52% { opacity: 0; transform: translateY(3px); } 55%, 96% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; } }
-      @keyframes line6 { 0%, 60% { opacity: 0; transform: translateY(3px); } 63%, 96% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; } }
-      @keyframes line7 { 0%, 68% { opacity: 0; transform: translateY(3px); } 71%, 96% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; } }
-      .l0 { animation: line0 11s ease-out infinite; }
-      .l1 { animation: line1 11s ease-out infinite; }
-      .l2 { animation: line2 11s ease-out infinite; }
-      .l3 { animation: line3 11s ease-out infinite; }
-      .l4 { animation: line4 11s ease-out infinite; }
-      .l5 { animation: line5 11s ease-out infinite; }
-      .l6 { animation: line6 11s ease-out infinite; }
-      .l7 { animation: line7 11s ease-out infinite; }
-    </style>
-  </defs>
-  <rect width="880" height="390" rx="14" fill="url(#bgGrad)" stroke="#1E293B" stroke-width="1.5"/>
-  <rect width="880" height="40" rx="14" fill="#0F172A"/>
-  <rect y="28" width="880" height="12" fill="#0F172A"/>
-  <line x1="0" y1="40" x2="880" y2="40" stroke="#1E293B" stroke-width="1"/>
-  <circle cx="22" cy="20" r="6" fill="#EF4444"/>
-  <circle cx="42" cy="20" r="6" fill="#F59E0B"/>
-  <circle cx="62" cy="20" r="6" fill="#10B981"/>
-  <text x="440" y="24" text-anchor="middle" fill="#94A3B8" class="title">pigou — Rust + PyO3 (abi3) Release Benchmark</text>
-  <rect x="758" y="10" width="104" height="20" rx="10" fill="#1E293B"/>
-  <text x="810" y="24" text-anchor="middle" fill="#10B981" class="mono" style="font-size:11px;font-weight:700;">RUST 1.99</text>
-
-  <text x="28" y="72" fill="#10B981" class="mono" style="font-weight:700;">❯</text>
-  <text x="46" y="72" fill="#F8FAFC" class="mono cmd">python benchmarks/bench_congestion_storm.py</text>
-
-  <g>
-    <text x="28" y="104" fill="#CBD5E1" class="mono l0">pigou 24-Agent Congestion Storm Benchmark (300 epochs, 2 fan-out storms)</text>
-    <text x="28" y="126" fill="#CBD5E1" class="mono l1">------------------------------------------------------------------------------------</text>
-    <text x="28" y="148" fill="#CBD5E1" class="mono l2">Controller                 Realized Welfare   Urgent Admitted     429 Storms</text>
-    <text x="28" y="170" fill="#CBD5E1" class="mono l3">------------------------------------------------------------------------------------</text>
-    <text x="28" y="192" fill="#10B981" class="mono l4">pigou (EIP-1559 + tips)             65220.1           100.00%              0</text>
-    <text x="28" y="214" fill="#F87171" class="mono l5">Unpriced FIFO + Retries             48818.3           100.00%          11295</text>
-    <text x="28" y="236" fill="#CBD5E1" class="mono l6">Static Per-Agent Quota              16016.6            11.62%              0</text>
-    <text x="28" y="258" fill="#6EE7B7" class="mono l7">✓ +-100.0% welfare vs FIFO retry storm &amp; 0 HTTP 429s</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="996" height="408" viewBox="0 0 996 408" role="img" aria-label="pigou congestion storm benchmark">
+<style>.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;white-space:pre}.t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:12px;font-weight:600}</style>
+<rect width="996" height="408" rx="10" fill="#0B0F17"/>
+<rect width="996" height="36" rx="10" fill="#1F2937"/>
+<rect y="26" width="996" height="10" fill="#1F2937"/>
+<circle cx="20" cy="18" r="6" fill="#EF4444"/>
+<circle cx="40" cy="18" r="6" fill="#F59E0B"/>
+<circle cx="60" cy="18" r="6" fill="#10B981"/>
+<text x="498" y="22" text-anchor="middle" fill="#94A3B8" class="t">pigou congestion storm benchmark</text>
+<text x="24" y="64" fill="#F8FAFC" class="m"><tspan fill="#10B981">$ </tspan>python benchmarks/bench_congestion_storm.py</text>
+<text x="24" y="84" fill="#CBD5E1" class="m">pigou 24-Agent Congestion Storm Benchmark (300 epochs, 2 fan-out storms)</text>
+<text x="24" y="104" fill="#CBD5E1" class="m">Runtime: 13.31 ms | Peak kantor shadow price lambda_t: 0.00040</text>
+<text x="24" y="124" fill="#CBD5E1" class="m">Wall time: 41.67 ms (incl. baselines &amp; data generation)</text>
+<text x="24" y="144" fill="#CBD5E1" class="m">------------------------------------------------------------------------------------</text>
+<text x="24" y="164" fill="#CBD5E1" class="m">Controller                 Realized Welfare   Urgent Admitted     429 Storms</text>
+<text x="24" y="184" fill="#CBD5E1" class="m">------------------------------------------------------------------------------------</text>
+<text x="24" y="204" fill="#CBD5E1" class="m">pigou (EIP-1559 + tips)             65220.1           100.00%              0</text>
+<text x="24" y="224" fill="#CBD5E1" class="m">Unpriced FIFO + Retries             48818.3           100.00%          11295</text>
+<text x="24" y="244" fill="#CBD5E1" class="m">Static Per-Agent Quota              16016.6            11.62%              0</text>
+<text x="24" y="264" fill="#CBD5E1" class="m">------------------------------------------------------------------------------------</text>
+<text x="24" y="284" fill="#CBD5E1" class="m"></text>
+<text x="24" y="304" fill="#CBD5E1" class="m">Stability &amp; tenant-budget leg (0.4.0)</text>
+<text x="24" y="324" fill="#CBD5E1" class="m">Storm loops at unit elasticity: input_tpm gain=0.18 monotone, kv_blocks gain=0.18 monotone, tool_slots gain=0.18 monotone</text>
+<text x="24" y="344" fill="#CBD5E1" class="m">Closed-loop step load (s=0.18): converged to |ln p| &lt; 1e-6 at epoch 67</text>
+<text x="24" y="364" fill="#CBD5E1" class="m">Tenant burst (cap 10.0, payment 6.0): admitted 1 of 3, budget rejections 2</text>
 </svg>
