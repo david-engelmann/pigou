@@ -106,6 +106,16 @@ pub enum PigouError {
         mins: usize,
         maxs: usize,
     },
+    #[error("invalid elasticity value: {0} (must be finite and > 0)")]
+    InvalidElasticityValue(f64),
+    #[error("invalid step_size value: {0} (must be finite and > 0)")]
+    InvalidStepSizeValue(f64),
+    #[error("missing demand elasticity for resource dimension: '{0}'")]
+    MissingElasticity(String),
+    #[error("tenant id must be non-empty")]
+    EmptyTenantId,
+    #[error("invalid budget cap for tenant '{id}': {value} (must be finite and >= 0)")]
+    InvalidTenantBudget { id: String, value: f64 },
     #[error("corrupted binary state snapshot: {0}")]
     CorruptedSnapshot(&'static str),
 }
@@ -222,6 +232,8 @@ pub enum RejectionReason {
     ExceedsSingleEpochCapacity,
     /// Epoch residual capacity was exhausted by higher-priority requests.
     CapacityExhausted,
+    /// Admitting the request would exceed its tenant's per-epoch budget cap.
+    TenantBudgetExhausted,
 }
 
 impl RejectionReason {
@@ -231,6 +243,7 @@ impl RejectionReason {
             Self::BelowBaseFee => "below_base_fee",
             Self::ExceedsSingleEpochCapacity => "exceeds_single_epoch_capacity",
             Self::CapacityExhausted => "capacity_exhausted",
+            Self::TenantBudgetExhausted => "tenant_budget_exhausted",
         }
     }
 }
@@ -239,6 +252,10 @@ impl RejectionReason {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AdmissionRequest {
     pub id: String,
+    /// Tenant (agent, team, or workload owner) charged for this request.
+    /// Empty means untenanted: no per-tenant budget cap applies.
+    #[serde(default)]
+    pub tenant_id: String,
     pub value: f64,
     pub demands: BTreeMap<String, f64>,
     pub priority_tip: f64,
@@ -276,10 +293,33 @@ impl AdmissionRequest {
         }
         Ok(Self {
             id,
+            tenant_id: String::new(),
             value,
             demands,
             priority_tip,
         })
+    }
+
+    /// Construct and validate an [`AdmissionRequest`] owned by `tenant_id`.
+    ///
+    /// During [`CongestionController::clear_epoch`], the tenant's total
+    /// admitted spend (base tolls plus effective tips) is capped by any
+    /// budget registered via
+    /// [`CongestionController::set_tenant_budget`].
+    pub fn with_tenant(
+        id: impl Into<String>,
+        tenant_id: impl Into<String>,
+        value: f64,
+        demands: BTreeMap<String, f64>,
+        priority_tip: f64,
+    ) -> Result<Self, PigouError> {
+        let tenant_id = tenant_id.into();
+        if tenant_id.trim().is_empty() {
+            return Err(PigouError::EmptyTenantId);
+        }
+        let mut req = Self::new(id, value, demands, priority_tip)?;
+        req.tenant_id = tenant_id;
+        Ok(req)
     }
 }
 
@@ -314,11 +354,127 @@ pub struct EpochClearResult {
     pub admitted_ids: Vec<String>,
     pub rejected_below_fee: usize,
     pub rejected_capacity: usize,
+    #[serde(default)]
+    pub rejected_tenant_budget: usize,
     pub admitted_usage: BTreeMap<String, f64>,
     pub total_base_tolls_burned: f64,
     pub total_tips_paid: f64,
     pub realized_net_welfare: f64,
     pub next_quote: EpochQuote,
+}
+
+/// Local stability class of one dimension's EIP-1559 price loop under a
+/// constant-elasticity demand response.
+///
+/// The update `ln lambda_{t+1} = ln lambda_t + s * (u_t - T) / T` linearized
+/// around its fixed point (usage = target) has multiplier `1 - s * eps`,
+/// where `eps` is the demand elasticity `-(p / u) * du / dp` at the fixed
+/// point. The loop converges iff `0 < s * eps < 2`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum StepStability {
+    /// `s * eps <= 1`: convergence without overshoot (multiplier in `[0, 1)`).
+    Monotone,
+    /// `1 < s * eps < 2`: convergence with decaying sign-alternating
+    /// overshoot (multiplier in `(-1, 0)`).
+    DampedOscillation,
+    /// `s * eps = 2`: multiplier `-1` in the linearized loop, a
+    /// non-decaying period-2 cycle there. (In the nonlinear loop the
+    /// exponential's curvature makes this exact gain weakly
+    /// attracting: the displacement decays algebraically rather than
+    /// sustaining a cycle.)
+    MarginalPeriodTwo,
+    /// `s * eps > 2`: multiplier below `-1`; the fixed point repels and the
+    /// loop settles into a persistent limit cycle against the price clamps.
+    Unstable,
+}
+
+impl StepStability {
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Monotone => "monotone",
+            Self::DampedOscillation => "damped_oscillation",
+            Self::MarginalPeriodTwo => "marginal_period_two",
+            Self::Unstable => "unstable",
+        }
+    }
+
+    /// Whether the linearized loop converges to its fixed point.
+    #[must_use]
+    pub const fn is_stable(self) -> bool {
+        matches!(self, Self::Monotone | Self::DampedOscillation)
+    }
+}
+
+fn validate_elasticity(elasticity: f64) -> Result<f64, PigouError> {
+    if !elasticity.is_finite() || elasticity <= 0.0 {
+        return Err(PigouError::InvalidElasticityValue(elasticity));
+    }
+    Ok(elasticity)
+}
+
+fn validate_step_size(step_size: f64) -> Result<f64, PigouError> {
+    if !step_size.is_finite() || step_size <= 0.0 {
+        return Err(PigouError::InvalidStepSizeValue(step_size));
+    }
+    Ok(step_size)
+}
+
+fn classify_gain(gain: f64) -> StepStability {
+    if gain <= 1.0 + TIE_EPS {
+        StepStability::Monotone
+    } else if gain < 2.0 - TIE_EPS {
+        StepStability::DampedOscillation
+    } else if (gain - 2.0).abs() <= TIE_EPS {
+        StepStability::MarginalPeriodTwo
+    } else {
+        StepStability::Unstable
+    }
+}
+
+/// Classify the local stability of a price loop with the given `step_size`
+/// facing demand with the given `elasticity` at the fixed point.
+///
+/// Boundary gains within `1e-12` of 1 or 2 are classified as the
+/// boundary class (`Monotone` resp. `MarginalPeriodTwo`).
+pub fn classify_step_size(step_size: f64, elasticity: f64) -> Result<StepStability, PigouError> {
+    let gain = validate_step_size(step_size)? * validate_elasticity(elasticity)?;
+    Ok(classify_gain(gain))
+}
+
+/// Largest step size that keeps the loop locally stable (exclusive bound):
+/// `s < 2 / eps`. At `s = 2 / eps` the loop is marginal (period-2).
+pub fn max_stable_step_size(elasticity: f64) -> Result<f64, PigouError> {
+    let bound = 2.0 / validate_elasticity(elasticity)?;
+    if bound.is_finite() {
+        Ok(bound)
+    } else {
+        Err(PigouError::InvalidElasticityValue(elasticity))
+    }
+}
+
+/// Largest step size that keeps convergence monotone (no overshoot):
+/// `s <= 1 / eps`.
+pub fn max_monotone_step_size(elasticity: f64) -> Result<f64, PigouError> {
+    let bound = 1.0 / validate_elasticity(elasticity)?;
+    if bound.is_finite() {
+        Ok(bound)
+    } else {
+        Err(PigouError::InvalidElasticityValue(elasticity))
+    }
+}
+
+/// Stability classification of one dimension at a stated demand elasticity.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct DimensionStability {
+    pub resource_id: String,
+    pub step_size: f64,
+    pub elasticity: f64,
+    /// Loop gain `step_size * elasticity`; stability requires `gain < 2`.
+    pub gain: f64,
+    pub classification: StepStability,
+    pub max_stable_step_size: f64,
+    pub max_monotone_step_size: f64,
 }
 
 /// Multi-resource EIP-1559 / Kelly primal-dual shadow-price controller.
@@ -330,6 +486,9 @@ pub struct CongestionController {
     last_utilizations: Vec<f64>,
     base_token_price: f64,
     epoch: u64,
+    /// Per-tenant per-epoch spend caps (base tolls + effective tips).
+    #[serde(default)]
+    tenant_budgets: BTreeMap<String, f64>,
 }
 
 impl CongestionController {
@@ -370,6 +529,7 @@ impl CongestionController {
             last_utilizations: vec![0.0; n],
             base_token_price,
             epoch: 0,
+            tenant_budgets: BTreeMap::new(),
         })
     }
 
@@ -458,6 +618,83 @@ impl CongestionController {
         Ok(acc.total())
     }
 
+    /// Classify every dimension's price loop against stated demand
+    /// elasticities.
+    ///
+    /// `elasticities` must carry exactly one entry per managed dimension:
+    /// unknown ids are rejected and a missing dimension is an error, so a
+    /// report can never silently omit a loop.
+    pub fn stability_report(
+        &self,
+        elasticities: &BTreeMap<String, f64>,
+    ) -> Result<Vec<DimensionStability>, PigouError> {
+        for res_id in elasticities.keys() {
+            if !self.dim_index.contains_key(res_id) {
+                return Err(PigouError::UnknownResourceId(res_id.clone()));
+            }
+        }
+        let mut report = Vec::with_capacity(self.dimensions.len());
+        for dim in &self.dimensions {
+            let Some(&elasticity) = elasticities.get(&dim.id) else {
+                return Err(PigouError::MissingElasticity(dim.id.clone()));
+            };
+            let elasticity = validate_elasticity(elasticity)?;
+            let gain = dim.step_size * elasticity;
+            report.push(DimensionStability {
+                resource_id: dim.id.clone(),
+                step_size: dim.step_size,
+                elasticity,
+                gain,
+                classification: classify_gain(gain),
+                max_stable_step_size: 2.0 / elasticity,
+                max_monotone_step_size: 1.0 / elasticity,
+            });
+        }
+        Ok(report)
+    }
+
+    /// Register (or replace) a per-tenant per-epoch budget cap.
+    ///
+    /// The cap binds on total admitted spend (base tolls plus effective
+    /// tips) summed over the tenant's requests within a single
+    /// [`Self::clear_epoch`] call. Tenants without a registered budget,
+    /// and requests with an empty `tenant_id`, are uncapped.
+    pub fn set_tenant_budget(
+        &mut self,
+        tenant_id: impl Into<String>,
+        cap: f64,
+    ) -> Result<(), PigouError> {
+        let tenant_id = tenant_id.into();
+        if tenant_id.trim().is_empty() {
+            return Err(PigouError::EmptyTenantId);
+        }
+        if !cap.is_finite() || cap < 0.0 {
+            return Err(PigouError::InvalidTenantBudget {
+                id: tenant_id,
+                value: cap,
+            });
+        }
+        self.tenant_budgets.insert(tenant_id, cap);
+        Ok(())
+    }
+
+    /// The registered per-epoch budget cap for `tenant_id`, if any.
+    #[must_use]
+    pub fn tenant_budget(&self, tenant_id: &str) -> Option<f64> {
+        self.tenant_budgets.get(tenant_id).copied()
+    }
+
+    /// Remove a tenant's budget cap, returning the previous cap if any.
+    pub fn remove_tenant_budget(&mut self, tenant_id: &str) -> Option<f64> {
+        self.tenant_budgets.remove(tenant_id)
+    }
+
+    /// All registered per-tenant budget caps.
+    #[must_use]
+    pub fn tenant_budgets(&self) -> &BTreeMap<String, f64> {
+        &self.tenant_budgets
+    }
+
     /// Observe realized resource usage for an epoch and update shadow prices via multiplicative
     /// EIP-1559 / Kelly primal-dual dynamics:
     /// `lambda_{r, t+1} = clamp(lambda_{r, t} * exp(step_size * (usage - target) / target), min, max)`.
@@ -491,6 +728,9 @@ impl CongestionController {
     }
 
     /// Evaluate a single [`AdmissionRequest`] against current shadow prices without mutating state.
+    ///
+    /// Tenant budget caps are not consulted here: they bind on epoch
+    /// spend, which only [`Self::clear_epoch`] observes.
     pub fn evaluate_request(
         &self,
         request: &AdmissionRequest,
@@ -559,7 +799,10 @@ impl CongestionController {
     /// 2. Ranks positive-surplus requests by normalized priority tip density (breaking ties by
     ///    `value - base_toll`, then input order) and greedily packs within hard `capacity` when
     ///    `enforce_hard_caps = true` (Roughgarden EIP-1559 block-cap sybil-safe rule).
-    /// 3. Advances epoch shadow prices using realized admitted usage (`admitted_usage > target_load`
+    /// 3. Sheds requests whose tenant's admitted spend in this epoch would
+    ///    exceed a registered budget cap (`TenantBudgetExhausted`); budget
+    ///    rejections consume no capacity.
+    /// 4. Advances epoch shadow prices using realized admitted usage (`admitted_usage > target_load`
     ///    drives base fees up; `admitted_usage < target_load` relaxes base fees down).
     pub fn clear_epoch(
         &mut self,
@@ -597,6 +840,7 @@ impl CongestionController {
         let mut eligible: Vec<(usize, f64, f64)> = Vec::with_capacity(n);
         let mut rejected_below_fee = 0usize;
         let mut rejected_capacity = 0usize;
+        let mut rejected_tenant_budget = 0usize;
 
         for i in 0..n {
             let toll = base_tolls[i];
@@ -653,6 +897,7 @@ impl CongestionController {
 
         let mut used = vec![0.0_f64; m];
         let mut admitted_flags = vec![false; n];
+        let mut tenant_spend: BTreeMap<&str, f64> = BTreeMap::new();
         let mut total_base_tolls = NeumaierSum::default();
         let mut total_tips = NeumaierSum::default();
         let mut realized_welfare = NeumaierSum::default();
@@ -669,13 +914,22 @@ impl CongestionController {
             }
 
             let toll = base_tolls[i];
-            if fits {
+            let surplus = (requests[i].value - toll).max(0.0);
+            let eff_tip = requests[i].priority_tip.min(surplus);
+            let payment = toll + eff_tip;
+            let tenant = requests[i].tenant_id.as_str();
+            let over_budget = !tenant.is_empty()
+                && self.tenant_budgets.get(tenant).is_some_and(|&cap| {
+                    tenant_spend.get(tenant).copied().unwrap_or(0.0) + payment > cap + TIE_EPS
+                });
+            if fits && !over_budget {
                 for k in 0..m {
                     used[k] += demand_mat[i * m + k];
                 }
                 admitted_flags[i] = true;
-                let surplus = (requests[i].value - toll).max(0.0);
-                let eff_tip = requests[i].priority_tip.min(surplus);
+                if !tenant.is_empty() {
+                    *tenant_spend.entry(tenant).or_insert(0.0) += payment;
+                }
                 total_base_tolls.add(toll);
                 total_tips.add(eff_tip);
                 realized_welfare.add(requests[i].value);
@@ -684,11 +938,11 @@ impl CongestionController {
                     admitted: true,
                     base_toll: toll,
                     effective_tip: eff_tip,
-                    total_payment: toll + eff_tip,
+                    total_payment: payment,
                     net_surplus: surplus,
                     rejection_reason: None,
                 });
-            } else {
+            } else if !fits {
                 rejected_capacity += 1;
                 decisions[i] = Some(AdmissionDecision {
                     request_id: requests[i].id.clone(),
@@ -698,6 +952,17 @@ impl CongestionController {
                     total_payment: 0.0,
                     net_surplus: 0.0,
                     rejection_reason: Some(RejectionReason::CapacityExhausted),
+                });
+            } else {
+                rejected_tenant_budget += 1;
+                decisions[i] = Some(AdmissionDecision {
+                    request_id: requests[i].id.clone(),
+                    admitted: false,
+                    base_toll: toll,
+                    effective_tip: 0.0,
+                    total_payment: 0.0,
+                    net_surplus: 0.0,
+                    rejection_reason: Some(RejectionReason::TenantBudgetExhausted),
                 });
             }
         }
@@ -724,6 +989,7 @@ impl CongestionController {
             admitted_ids,
             rejected_below_fee,
             rejected_capacity,
+            rejected_tenant_budget,
             admitted_usage,
             total_base_tolls_burned: total_base_tolls.total(),
             total_tips_paid: total_tips.total(),
@@ -750,6 +1016,11 @@ impl CongestionController {
             write_f64(&mut buf, d.initial_price);
             write_f64(&mut buf, self.prices[idx]);
             write_f64(&mut buf, self.last_utilizations[idx]);
+        }
+        write_u64(&mut buf, self.tenant_budgets.len() as u64);
+        for (tenant_id, &cap) in &self.tenant_budgets {
+            write_str(&mut buf, tenant_id);
+            write_f64(&mut buf, cap);
         }
         buf
     }
@@ -801,6 +1072,25 @@ impl CongestionController {
             prices.push(price);
             last_utilizations.push(util);
         }
+        // Tenant budgets are a trailing section: snapshots written before
+        // they existed end right after the dimensions and load with no caps.
+        let mut tenant_budgets = BTreeMap::new();
+        if cur < bytes.len() {
+            let budget_count = read_u64(bytes, &mut cur)? as usize;
+            if budget_count > 100_000 {
+                return Err(PigouError::CorruptedSnapshot("invalid tenant budget count"));
+            }
+            for _ in 0..budget_count {
+                let tenant_id = read_str(bytes, &mut cur)?;
+                let cap = read_f64(bytes, &mut cur)?;
+                if tenant_id.trim().is_empty() || !cap.is_finite() || cap < 0.0 {
+                    return Err(PigouError::CorruptedSnapshot("invalid tenant budget"));
+                }
+                if tenant_budgets.insert(tenant_id, cap).is_some() {
+                    return Err(PigouError::CorruptedSnapshot("duplicate tenant budget"));
+                }
+            }
+        }
         if cur != bytes.len() {
             return Err(PigouError::CorruptedSnapshot("trailing bytes"));
         }
@@ -809,6 +1099,7 @@ impl CongestionController {
         ctrl.epoch = epoch;
         ctrl.prices = prices;
         ctrl.last_utilizations = last_utilizations;
+        ctrl.tenant_budgets = tenant_budgets;
         Ok(ctrl)
     }
 }

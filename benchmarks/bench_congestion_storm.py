@@ -8,6 +8,7 @@ Compares:
 
 from __future__ import annotations
 
+import math
 import time
 
 import pigou
@@ -22,6 +23,38 @@ def splitmix64(x: int) -> int:
 
 def u01(seed: int) -> float:
     return (splitmix64(seed) >> 11) / float(1 << 53)
+
+
+def storm_dimensions() -> list[pigou.ResourceDimension]:
+    return [
+        pigou.ResourceDimension(
+            "input_tpm",
+            capacity=168_000.0,
+            target_utilization=0.75,
+            min_price=1e-5,
+            max_price=0.05,
+            step_size=0.18,
+            initial_price=0.00025,
+        ),
+        pigou.ResourceDimension(
+            "kv_blocks",
+            capacity=672.0,
+            target_utilization=0.75,
+            min_price=1e-3,
+            max_price=5.0,
+            step_size=0.18,
+            initial_price=0.03,
+        ),
+        pigou.ResourceDimension(
+            "tool_slots",
+            capacity=16.0,
+            target_utilization=0.75,
+            min_price=1e-2,
+            max_price=40.0,
+            step_size=0.18,
+            initial_price=0.20,
+        ),
+    ]
 
 
 def run_benchmark() -> None:
@@ -79,35 +112,7 @@ def run_benchmark() -> None:
 
     # 1. pigou EIP-1559 multi-resource controller
     t_lib = time.perf_counter()
-    dims = [
-        pigou.ResourceDimension(
-            "input_tpm",
-            capacity=tpm_cap,
-            target_utilization=0.75,
-            min_price=1e-5,
-            max_price=0.05,
-            step_size=0.18,
-            initial_price=0.00025,
-        ),
-        pigou.ResourceDimension(
-            "kv_blocks",
-            capacity=kv_cap,
-            target_utilization=0.75,
-            min_price=1e-3,
-            max_price=5.0,
-            step_size=0.18,
-            initial_price=0.03,
-        ),
-        pigou.ResourceDimension(
-            "tool_slots",
-            capacity=slot_cap,
-            target_utilization=0.75,
-            min_price=1e-2,
-            max_price=40.0,
-            step_size=0.18,
-            initial_price=0.20,
-        ),
-    ]
+    dims = storm_dimensions()
     ctrl = pigou.CongestionController(dims, base_token_price=0.00005)
     lib_s += time.perf_counter() - t_lib
     pigou_welfare = 0.0
@@ -207,5 +212,84 @@ def run_benchmark() -> None:
     )
 
 
+def run_stability_and_budget_leg() -> None:
+    """Phase 2 (0.4.0) leg: step-size stability report + tenant budget caps.
+
+    The storm controller's loops are classified against unit-elasticity
+    demand, the input_tpm loop is driven through a step load in closed
+    loop to show convergence, and a per-tenant budget cap is exercised
+    on a synthetic burst.
+    """
+    ctrl = pigou.CongestionController(storm_dimensions(), base_token_price=0.00005)
+    report = ctrl.stability_report(
+        {"input_tpm": 1.0, "kv_blocks": 1.0, "tool_slots": 1.0}
+    )
+    lines = ", ".join(
+        f"{r.resource_id} gain={r.gain:.2f} {r.classification}" for r in report
+    )
+
+    # Closed loop: isoelastic demand u(p) = T * p^-1 around p* = 1 on a
+    # lone dimension with the storm step size; step load at epoch 0.
+    solo = pigou.CongestionController(
+        [
+            pigou.ResourceDimension(
+                "input_tpm",
+                capacity=1_000.0,
+                target_utilization=0.80,
+                min_price=1e-9,
+                max_price=1e9,
+                step_size=0.18,
+                initial_price=0.05,
+            )
+        ],
+        base_token_price=0.0,
+    )
+    target = 800.0
+    converged_epoch = -1
+    for ep in range(300):
+        price = solo.quote().resource_prices["input_tpm"]
+        solo.observe_epoch({"input_tpm": target / price})
+        new_price = solo.quote().resource_prices["input_tpm"]
+        if converged_epoch < 0 and abs(math.log(new_price)) < 1e-6:
+            converged_epoch = ep
+
+    # Tenant budget burst: toll 4.0 + tip 2.0 = 6.0 per request, cap 10.
+    burst = pigou.CongestionController(
+        [
+            pigou.ResourceDimension(
+                "input_tpm",
+                capacity=100_000.0,
+                target_utilization=0.80,
+                min_price=1e-6,
+                max_price=100.0,
+                step_size=0.125,
+                initial_price=0.001,
+            )
+        ],
+        base_token_price=0.0,
+    )
+    burst.set_tenant_budget("storm_agent", 10.0)
+    reqs = [
+        pigou.AdmissionRequest(
+            f"t{i}",
+            value=25.0,
+            demands={"input_tpm": 4_000.0},
+            priority_tip=2.0,
+            tenant_id="storm_agent",
+        )
+        for i in range(3)
+    ]
+    out = burst.clear_epoch(reqs, enforce_hard_caps=True)
+
+    print(
+        f"\nStability & tenant-budget leg (0.4.0)\n"
+        f"Storm loops at unit elasticity: {lines}\n"
+        f"Closed-loop step load (s=0.18): converged to |ln p| < 1e-6 at epoch {converged_epoch}\n"
+        f"Tenant burst (cap 10.0, payment 6.0): admitted {len(out.admitted_ids)} of 3, "
+        f"budget rejections {out.rejected_tenant_budget}"
+    )
+
+
 if __name__ == "__main__":
     run_benchmark()
+    run_stability_and_budget_leg()

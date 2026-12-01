@@ -201,3 +201,86 @@ def test_price_fixed_point_and_bounds_python() -> None:
     for _ in range(50):
         q = ctl.observe_epoch({"cpu": 100.0})
     assert q.resource_prices["cpu"] <= 100.0
+
+
+def test_stability_classification_bounds_and_report() -> None:
+    assert pigou.classify_step_size(0.125, 1.0) == "monotone"
+    assert pigou.classify_step_size(1.5, 1.0) == "damped_oscillation"
+    assert pigou.classify_step_size(1.0, 2.0) == "marginal_period_two"
+    assert pigou.classify_step_size(2.0, 1.6) == "unstable"
+    assert pigou.max_stable_step_size(2.0) == pytest.approx(1.0)
+    assert pigou.max_monotone_step_size(2.0) == pytest.approx(0.5)
+    with pytest.raises(ValueError):
+        pigou.classify_step_size(0.125, 0.0)
+
+    dims = [
+        pigou.ResourceDimension(
+            "tpm", capacity=1_000.0, target_utilization=0.8,
+            min_price=1e-9, max_price=1e9, step_size=0.125,
+        ),
+        pigou.ResourceDimension(
+            "slots", capacity=64.0, target_utilization=0.75,
+            min_price=1e-9, max_price=1e9, step_size=1.0,
+        ),
+    ]
+    ctrl = pigou.CongestionController(dims, base_token_price=0.0)
+    report = ctrl.stability_report({"tpm": 1.0, "slots": 3.0})
+    assert [r.classification for r in report] == ["monotone", "unstable"]
+    assert report[1].gain == pytest.approx(3.0)
+    with pytest.raises(ValueError):
+        ctrl.stability_report({"tpm": 1.0})
+
+
+def test_closed_loop_step_load_converges_within_bound_and_cycles_beyond_it() -> None:
+    def run(step_size: float, elasticity: float, p0: float, epochs: int) -> list[float]:
+        dim = pigou.ResourceDimension(
+            "tpm", capacity=1_000.0, target_utilization=0.8,
+            min_price=1e-9, max_price=1e9, step_size=step_size,
+            initial_price=p0,
+        )
+        ctrl = pigou.CongestionController([dim], base_token_price=0.0)
+        ys = []
+        for _ in range(epochs):
+            price = ctrl.quote().resource_prices["tpm"]
+            ctrl.observe_epoch({"tpm": 800.0 * price ** (-elasticity)})
+            ys.append(math.log(ctrl.quote().resource_prices["tpm"]))
+        return ys
+
+    stable = run(0.125, 1.0, 0.05, 300)
+    assert abs(stable[-1]) < 1e-6
+    assert all(y <= 1e-12 for y in stable)
+
+    unstable = run(2.0, 1.6, 0.125, 400)
+    tail_steps = [abs(b - a) for a, b in zip(unstable[300:], unstable[301:])]
+    assert max(tail_steps) > 0.05
+
+
+def test_tenant_budget_caps_and_snapshot_roundtrip() -> None:
+    dim = pigou.ResourceDimension(
+        "tpm", capacity=100_000.0, target_utilization=0.8,
+        min_price=1e-6, max_price=100.0, step_size=0.125,
+        initial_price=0.001,
+    )
+    ctrl = pigou.CongestionController([dim], base_token_price=0.0)
+    ctrl.set_tenant_budget("alpha", 10.0)
+    assert ctrl.tenant_budgets() == {"alpha": 10.0}
+
+    def req(rid: str, tenant: str | None) -> pigou.AdmissionRequest:
+        return pigou.AdmissionRequest(
+            rid, value=25.0, demands={"tpm": 4_000.0},
+            priority_tip=2.0, tenant_id=tenant,
+        )
+
+    out = ctrl.clear_epoch(
+        [req("a1", "alpha"), req("a2", "alpha"), req("b1", "beta"), req("u1", None)],
+        enforce_hard_caps=True,
+    )
+    assert out.admitted_ids == ["a1", "b1", "u1"]
+    assert out.rejected_tenant_budget == 1
+    a2 = next(d for d in out.decisions if d.request_id == "a2")
+    assert a2.rejection_reason == "tenant_budget_exhausted"
+
+    restored = pigou.CongestionController.from_bytes(ctrl.to_bytes())
+    assert restored.tenant_budget("alpha") == pytest.approx(10.0)
+    assert ctrl.remove_tenant_budget("alpha") == pytest.approx(10.0)
+    assert ctrl.tenant_budget("alpha") is None

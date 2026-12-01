@@ -1,32 +1,42 @@
 {
   "bench_script": "benchmarks/bench_congestion_storm.py",
   "iqr_library_ms": [
-    40.56,
-    170.8
+    84.5,
+    147.74
+  ],
+  "iqr_wall_ms": [
+    318.4947119998469,
+    417.8363980008726
   ],
   "machine": {
-    "cpu": "Apple M3 Max",
+    "cpu": "AMD EPYC 9D25 (Muse VM, shared)",
     "loadavg": [
-      112.26904296875,
-      103.4033203125,
-      115.544921875
+      23.39306640625,
+      19.85693359375,
+      17.72900390625
     ],
-    "platform": "macOS-14.6-arm64-arm-64bit",
-    "python": "3.12.7",
-    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "rustc": "1.91.1"
   },
-  "measured_at_parent_sha": "staged-in-scratch",
-  "measured_on": "2026-11-28",
-  "median_library_ms": 60.25,
-  "median_wall_ms": 163.58,
+  "measured_at_parent_sha": "208c078",
+  "median_library_ms": 91.96,
+  "median_wall_ms": 376.19192599959206,
   "repo": "pigou",
   "runs_library_ms": [
-    60.25,
-    210.68,
-    130.92,
-    29.94,
-    51.18
+    147.74,
+    84.5,
+    91.96,
+    268.7,
+    57.04
   ],
-  "stdout": "pigou 24-Agent Congestion Storm Benchmark (300 epochs, 2 fan-out storms)\nRuntime: 60.25 ms | Peak kantor shadow price lambda_t: 0.00040\nWall time: 163.58 ms (incl. baselines & data generation)\n------------------------------------------------------------------------------------\nController                 Realized Welfare   Urgent Admitted     429 Storms\n------------------------------------------------------------------------------------\npigou (EIP-1559 + tips)             65220.1           100.00%              0\nUnpriced FIFO + Retries             48818.3           100.00%          11295\nStatic Per-Agent Quota              16016.6            11.62%              0\n------------------------------------------------------------------------------------\n",
-  "version": "0.1.0"
+  "runs_wall_ms": [
+    417.8363980008726,
+    302.83834599958936,
+    318.4947119998469,
+    771.2477770000987,
+    376.19192599959206
+  ],
+  "stdout": "pigou 24-Agent Congestion Storm Benchmark (300 epochs, 2 fan-out storms)\nRuntime: 57.04 ms | Peak kantor shadow price lambda_t: 0.00040\nWall time: 228.00 ms (incl. baselines & data generation)\n------------------------------------------------------------------------------------\nController                 Realized Welfare   Urgent Admitted     429 Storms\n------------------------------------------------------------------------------------\npigou (EIP-1559 + tips)             65220.1           100.00%              0\nUnpriced FIFO + Retries             48818.3           100.00%          11295\nStatic Per-Agent Quota              16016.6            11.62%              0\n------------------------------------------------------------------------------------\n\nStability & tenant-budget leg (0.4.0)\nStorm loops at unit elasticity: input_tpm gain=0.18 monotone, kv_blocks gain=0.18 monotone, tool_slots gain=0.18 monotone\nClosed-loop step load (s=0.18): converged to |ln p| < 1e-6 at epoch 67\nTenant burst (cap 10.0, payment 6.0): admitted 1 of 3, budget rejections 2\n",
+  "version": "0.4.0"
 }

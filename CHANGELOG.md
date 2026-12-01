@@ -19,6 +19,48 @@ All notable changes to `pigou` are documented in this file.
   10,000-mutation `from_bytes` fuzz that must never panic. Test
   counts: **14 Rust** (4 unit + 10 integration), **10 Python**.
 
+## [0.4.0] - 2026-11-30
+
+### Added
+- Step-size stability bounds for the EIP-1559 price loop. The update
+  linearized around its fixed point has multiplier `1 - s * eps`
+  (`s` = step size, `eps` = demand elasticity at the fixed point), so
+  the loop converges iff `s * eps < 2` and converges without
+  overshoot iff `s * eps <= 1`. New API: `StepStability`
+  (`Monotone` / `DampedOscillation` / `MarginalPeriodTwo` /
+  `Unstable`), `classify_step_size`, `max_stable_step_size` (`2/eps`),
+  `max_monotone_step_size` (`1/eps`), `DimensionStability`, and
+  `CongestionController::stability_report`, which requires an
+  elasticity for every managed dimension so no loop is silently
+  omitted from a report.
+- Per-tenant budget caps: `AdmissionRequest::with_tenant` (new
+  `tenant_id` field, empty = untenanted) and
+  `CongestionController::set_tenant_budget` /
+  `tenant_budget` / `remove_tenant_budget` / `tenant_budgets`. A cap
+  binds on total admitted spend (base tolls + effective tips) summed
+  over the tenant's requests within one `clear_epoch`; requests that
+  would cross it are rejected with the new
+  `RejectionReason::TenantBudgetExhausted` (counted in the new
+  `EpochClearResult::rejected_tenant_budget`) and consume no
+  capacity. Budgets round-trip through the binary snapshot as a
+  trailing section; pre-0.4.0 snapshots load with no caps.
+- Oracles (`crates/pigou/tests/phase2_stability_budgets.rs`,
+  10 tests): classifier boundaries at gain 1 and 2 exactly; the
+  bound proven against the actual closed loop under isoelastic
+  demand: monotone convergence without overshoot at gain 0.125,
+  decaying oscillation at gain 1.5, and a persistent limit cycle at
+  gain 3.2 (the falsifiability leg); stability-report coverage and
+  error paths; budget caps binding per tenant per epoch, exact-cap
+  admission, spend reset across epochs, zero-cap blocking, budget
+  rejections consuming no capacity, and snapshot round-trip plus
+  legacy-snapshot compatibility. The
+  benchmark gains a stability-and-budget leg (storm loops at gain
+  0.18 monotone under unit elasticity; closed-loop step load
+  converged at epoch 67; tenant burst admitted 1 of 3 under a 10.0
+  cap at 6.0 per request); the main storm line is unchanged
+  (65,220.1 welfare, 0 429s). Test counts: **24 Rust** (4 unit +
+  20 integration, plus 1 doc test), **13 Python**.
+
 ## [0.1.0] - 2026-11-27
 
 ### Added

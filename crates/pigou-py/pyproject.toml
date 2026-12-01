@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pigou"
-version = "0.1.0"
+version = "0.4.0"
 description = "Pigouvian congestion tolls, EIP-1559 token base-fees, and Naor queue admission control"
 readme = "../../README.md"
 requires-python = ">=3.9"

@@ -135,11 +135,22 @@ pigou (EIP-1559 + tips)             65220.1           100.00%              0
 Unpriced FIFO + Retries             48818.3           100.00%          11295
 Static Per-Agent Quota              16016.6            11.62%              0
 ------------------------------------------------------------------------------------
+
+Stability & tenant-budget leg (0.4.0)
+Storm loops at unit elasticity: input_tpm gain=0.18 monotone, kv_blocks gain=0.18 monotone, tool_slots gain=0.18 monotone
+Closed-loop step load (s=0.18): converged to |ln p| < 1e-6 at epoch 67
+Tenant burst (cap 10.0, payment 6.0): admitted 1 of 3, budget rejections 2
 ```
 
 <!-- bench-provenance:start -->
-> **Library time:** median **60.25 ms** (IQR 40.56–170.80 ms) over 5 runs · wall time 163.58 ms · Apple M3 Max · rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew) · Python 3.12.7 · outcome lines verified identical across all runs · [raw results](./benchmarks/results/latest.json)
+> **Library time:** median **91.96 ms** (IQR 84.50–147.74 ms) over 5 runs · median wall 376.19 ms · AMD EPYC 9D25 (Muse VM, shared) · rustc 1.91.1 · Python 3.12.3 · measured at parent 208c078 · [raw results](./benchmarks/results/latest.json)
 <!-- bench-provenance:end -->
+
+## Step-Size Stability Bounds and Tenant Budgets (0.4.0)
+
+A price loop is only useful if it settles. Linearizing the update around its fixed point gives the multiplier `1 - s·ε`, where `s` is the dimension's `step_size` and `ε` is the demand elasticity at the fixed point, so the loop converges iff `s·ε < 2`, and converges without overshoot iff `s·ε <= 1`. `classify_step_size`, `max_stable_step_size` (`2/ε`), `max_monotone_step_size` (`1/ε`), and `CongestionController::stability_report` expose that bound per dimension. The oracle suite proves the bound against the real loop under isoelastic demand: inside the bound the price converges (monotone or damped), and at gain 3.2 it limit-cycles persistently instead — the bound can fail, and the test shows it failing. The storm controller's loops sit at gain 0.18 under unit elasticity, deep in the monotone region.
+
+`set_tenant_budget(tenant_id, cap)` caps a tenant's total admitted spend per epoch (base tolls plus effective tips) across all its requests in one `clear_epoch`. Requests that would cross the cap are rejected with the new `tenant_budget_exhausted` reason and consume no capacity; tenants without a registered budget and untenanted requests are unaffected. Budgets persist through the binary snapshot (older snapshots without the section still load, with no caps).
 
 ---
 
