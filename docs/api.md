@@ -30,11 +30,40 @@ Returns the new `EpochQuote`.
 
 Returns `base_token_price + sum(weight_r * price_r)`. With no weights, a dimension named `input_tpm` or `tokens` gets weight 1.0, and if neither exists every dimension gets weight 1.0. Pass weights to convert other resources into token units, for example `1 / 256` KV blocks per token. Weights must be finite and `>= 0`.
 
+## Stability bounds
+
+Around its fixed point, where usage equals the target load, one dimension's price update has the multiplier `1 - step_size * elasticity`. Here `elasticity` is the demand elasticity at that point, `-(p / u) * du / dp`, and `gain = step_size * elasticity`.
+
+| `gain` | Class (`StepStability`, a string in Python) | Behavior |
+| :--- | :--- | :--- |
+| `<= 1` | `"monotone"` | Converges without overshoot |
+| between 1 and 2 | `"damped_oscillation"` | Converges with shrinking overshoot |
+| `= 2` | `"marginal_period_two"` | Boundary case, a period-2 cycle in the linearized loop |
+| `> 2` | `"unstable"` | Settles into a persistent cycle against the price clamps |
+
+Gains within `1e-12` of 1 or 2 count as the boundary class.
+
+### `classify_step_size(step_size, elasticity)`
+
+Returns the class above. Both inputs must be finite and `> 0`.
+
+### `max_stable_step_size(elasticity)` and `max_monotone_step_size(elasticity)`
+
+Return `2 / elasticity`, the exclusive upper bound for convergence, and `1 / elasticity`, the largest step size with no overshoot. `elasticity` must be finite and `> 0`.
+
+### `stability_report(&elasticities)`
+
+Takes one elasticity per dimension id and returns one `DimensionStability` per dimension with `resource_id`, `step_size`, `elasticity`, `gain`, `classification`, `max_stable_step_size` and `max_monotone_step_size`. An unknown id or a missing dimension is an error, so the report never leaves a dimension out.
+
 ## Clearing an epoch
 
 ### `AdmissionRequest::new(id, value, demands, priority_tip)`
 
 One request. `id` must be non-empty, `value` and `priority_tip` finite and `>= 0` (Python default `priority_tip=0.0`), and each demand finite and `>= 0`.
+
+### `AdmissionRequest::with_tenant(id, tenant_id, value, demands, priority_tip)`
+
+The same request charged to a tenant. `tenant_id` must be non-empty. In Python, pass `tenant_id=` to `AdmissionRequest(...)`. A request made without a tenant has an empty `tenant_id` and is never budget capped.
 
 ### `evaluate_request(&request)`
 
@@ -45,14 +74,21 @@ Prices one request against current prices without changing state. Returns an `Ad
 1. Each request's base toll is the sum over its demands of `demand * price`.
 2. With `enforce_hard_caps`, a request whose demand on any resource is above that resource's capacity is rejected as `ExceedsSingleEpochCapacity`.
 3. A request whose value is below its toll is rejected as `BelowBaseFee`.
-4. The rest are ranked by effective tip, which is the tip capped at `value - toll`, divided by the request's summed share of each capacity. Ties break by surplus density, then input order. In that order, with `enforce_hard_caps`, each request is admitted if it still fits in the remaining capacity and is otherwise rejected as `CapacityExhausted`. Without hard caps every remaining request is admitted.
-5. Prices update from the admitted usage only.
+4. The rest are ranked by effective tip, which is the tip capped at `value - toll`, divided by the request's summed share of each capacity. Ties break by surplus density, then input order. In that order, with `enforce_hard_caps`, a request that no longer fits in the remaining capacity is rejected as `CapacityExhausted`. Without hard caps every remaining request fits.
+5. A request whose tenant has a budget is also rejected as `TenantBudgetExhausted` when its payment (toll plus effective tip) would take the tenant's admitted spend in this call above the cap. A budget rejection uses no capacity.
+6. Prices update from the admitted usage only.
 
 Duplicate request ids and unknown resource ids are errors. Python default is `enforce_hard_caps=True`.
 
-`EpochClearResult` fields are `epoch`, `decisions`, `admitted_ids`, `rejected_below_fee`, `rejected_capacity`, `admitted_usage`, `total_base_tolls_burned`, `total_tips_paid`, `realized_net_welfare` and `next_quote`. Each `AdmissionDecision` has `request_id`, `admitted`, `base_toll`, `effective_tip`, `total_payment`, `net_surplus` and `rejection_reason` (a `RejectionReason`, a string such as `"below_base_fee"` in Python, or none when admitted).
+`EpochClearResult` fields are `epoch`, `decisions`, `admitted_ids`, `rejected_below_fee`, `rejected_capacity`, `rejected_tenant_budget`, `admitted_usage`, `total_base_tolls_burned`, `total_tips_paid`, `realized_net_welfare` and `next_quote`. Each `AdmissionDecision` has `request_id`, `admitted`, `base_toll`, `effective_tip`, `total_payment`, `net_surplus` and `rejection_reason` (a `RejectionReason`, a string such as `"below_base_fee"` in Python, or none when admitted).
 
-`to_bytes()` and `from_bytes(bytes)` save and restore the controller, including current prices and epoch. Python also supports pickling.
+`to_bytes()` and `from_bytes(bytes)` save and restore the controller, including current prices, epoch and tenant budgets. Snapshots written before 0.4.0 load with no budgets. Python also supports pickling.
+
+## Tenant budgets
+
+### `set_tenant_budget(tenant_id, cap)`
+
+Sets or replaces a tenant's cap on admitted spend per `clear_epoch` call. `tenant_id` must be non-empty and `cap` finite and `>= 0`. `tenant_budget(tenant_id)` returns the cap if one is set, `remove_tenant_budget(tenant_id)` removes it and returns the old cap, and `tenant_budgets()` returns every cap by tenant. `evaluate_request` does not consult budgets.
 
 ## Queue admission
 
