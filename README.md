@@ -32,6 +32,24 @@ Named after **Arthur Cecil Pigou** (1920), `pigou` prices multi-dimensional cong
 
 ---
 
+## Installation
+
+### Python (`PyPI` — prebuilt `abi3` wheels)
+
+```bash
+pip install pigou
+# or with uv:
+uv add pigou
+```
+
+### Rust (`crates.io` — zero Python dependencies)
+
+```bash
+cargo add pigou
+```
+
+---
+
 ## Quickstart
 
 ```python
