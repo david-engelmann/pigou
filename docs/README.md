@@ -8,6 +8,7 @@ This folder documents the `pigou` crate and its Python bindings. Every page name
 | [../README.md](../README.md) | What the crate does, a run from a clone with its real output, and the scope table |
 | [../crates/pigou/examples/quickstart.rs](../crates/pigou/examples/quickstart.rs) | The Rust example shown in the README |
 | [../examples/quickstart.py](../examples/quickstart.py) | The same flow through the Python bindings |
+| [../examples/price_loop.py](../examples/price_loop.py) | `observe_epoch` moving one price toward its target, checked against the update formula, and a read-only `evaluate_request` quote |
 | [../examples/stability_and_budgets.py](../examples/stability_and_budgets.py) | Step-size stability classes, the per-dimension stability report and a per-tenant budget cap |
 | [../crates/pigou/tests/phase2_stability_budgets.rs](../crates/pigou/tests/phase2_stability_budgets.rs) | Tests that drive the real price loop to check the stability bound, and the tenant budget rules |
 | [../benchmarks/bench_congestion_storm.py](../benchmarks/bench_congestion_storm.py) | The benchmark script, with recorded results in [../benchmarks/results/latest.json](../benchmarks/results/latest.json) |

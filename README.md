@@ -154,6 +154,23 @@ Output:
 
 The low-value retry is turned away because its value of 0.9 is below its toll. [`examples/quickstart.py`](./examples/quickstart.py) runs a longer version of this flow.
 
+[`examples/price_loop.py`](./examples/price_loop.py) reports four epochs of usage to `observe_epoch` and prints each price next to the update formula, then prices one request with `evaluate_request`, which changes no state.
+
+```sh
+python examples/price_loop.py
+```
+
+Output:
+
+```text
+epoch 1: usage   95,000, price 0.001000 -> 0.001034 (formula 0.001034), utilization 0.95
+epoch 2: usage   95,000, price 0.001034 -> 0.001069 (formula 0.001069), utilization 0.95
+epoch 3: usage   75,000, price 0.001069 -> 0.001069 (formula 0.001069), utilization 0.75
+epoch 4: usage   50,000, price 0.001069 -> 0.001025 (formula 0.001025), utilization 0.50
+quote for summarize: admitted=True, toll 4.101, tip 0.500, surplus 0.899
+epoch unchanged by the quote: 4
+```
+
 ---
 
 ## Mathematical Specification
