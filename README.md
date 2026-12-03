@@ -208,7 +208,7 @@ Tenant burst (cap 10.0, payment 6.0): admitted 1 of 3, budget rejections 2
 ```
 
 <!-- bench-provenance:start -->
-> **Library time:** median **91.96 ms** (IQR 84.50–147.74 ms) over 5 runs · median wall 376.19 ms · AMD EPYC 9D25 (Muse VM, shared) · rustc 1.91.1 · Python 3.12.3 · measured at parent 208c078 · [raw results](./benchmarks/results/latest.json)
+> **Library time:** median **91.96 ms** (IQR 84.50 to 147.74 ms) over 5 runs · median wall 376.19 ms · AMD EPYC 9D25 (shared VM) · rustc 1.91.1 · Python 3.12.3 · measured at parent 208c078 · [raw results](./benchmarks/results/latest.json)
 <!-- bench-provenance:end -->
 
 ## Step-Size Stability Bounds and Tenant Budgets (0.4.0)
