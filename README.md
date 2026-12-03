@@ -96,6 +96,24 @@ python docs/demo/capture.py --out assets/demo.svg --title "pigou congestion stor
 
 ---
 
+## Installation
+
+### Python (`PyPI` — prebuilt `abi3` wheels)
+
+```bash
+pip install pigou
+# or with uv:
+uv add pigou
+```
+
+### Rust (`crates.io` — zero Python dependencies)
+
+```bash
+cargo add pigou
+```
+
+---
+
 ## Quickstart
 
 The Python module is built from a clone into a virtual environment.
