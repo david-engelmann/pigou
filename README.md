@@ -1,6 +1,6 @@
 <div align="center">
 
-![pigou — Congestion Tolls & Live Token Base-Fees](./assets/banner.jpg)
+![pigou, congestion tolls and live token base fees](./assets/banner.jpg)
 
 # pigou
 
@@ -194,9 +194,31 @@ Tenant burst (cap 10.0, payment 6.0): admitted 1 of 3, budget rejections 2
 
 ## Step-Size Stability Bounds and Tenant Budgets (0.4.0)
 
-A price loop is only useful if it settles. Linearizing the update around its fixed point gives the multiplier `1 - s·ε`, where `s` is the dimension's `step_size` and `ε` is the demand elasticity at the fixed point, so the loop converges iff `s·ε < 2`, and converges without overshoot iff `s·ε <= 1`. `classify_step_size`, `max_stable_step_size` (`2/ε`), `max_monotone_step_size` (`1/ε`), and `CongestionController::stability_report` expose that bound per dimension. The oracle suite proves the bound against the real loop under isoelastic demand: inside the bound the price converges (monotone or damped), and at gain 3.2 it limit-cycles persistently instead — the bound can fail, and the test shows it failing. The storm controller's loops sit at gain 0.18 under unit elasticity, deep in the monotone region.
+A price loop is only useful if it settles. Linearizing the update around its fixed point gives the multiplier `1 - s·ε`, where `s` is the dimension's `step_size` and `ε` is the demand elasticity at the fixed point, so the loop converges iff `s·ε < 2`, and converges without overshoot iff `s·ε <= 1`. `classify_step_size`, `max_stable_step_size` (`2/ε`), `max_monotone_step_size` (`1/ε`), and `CongestionController::stability_report` expose that bound per dimension. The tests in [`crates/pigou/tests/phase2_stability_budgets.rs`](./crates/pigou/tests/phase2_stability_budgets.rs) drive the real loop under isoelastic demand. Inside the bound the price converges, monotone or damped. At gain 3.2 the loop keeps cycling instead of settling, so the tests also show the bound being crossed. The storm controller's loops sit at gain 0.18 under unit elasticity, deep in the monotone region.
 
 `set_tenant_budget(tenant_id, cap)` caps a tenant's total admitted spend per epoch (base tolls plus effective tips) across all its requests in one `clear_epoch`. Requests that would cross the cap are rejected with the new `tenant_budget_exhausted` reason and consume no capacity; tenants without a registered budget and untenanted requests are unaffected. Budgets persist through the binary snapshot (older snapshots without the section still load, with no caps).
+
+[`examples/stability_and_budgets.py`](./examples/stability_and_budgets.py) classifies three step sizes, reads the stability report for a two-resource controller, and caps one tenant at 10.0 per epoch. With the virtual environment from the Quickstart active, run
+
+```sh
+python examples/stability_and_budgets.py
+```
+
+Output:
+
+```text
+step 0.18 at elasticity 1.0: monotone
+step 1.5 at elasticity 1.0: damped_oscillation
+step 3.2 at elasticity 1.0: unstable
+largest stable step at elasticity 1.0: 2.00
+input_tpm: gain 0.18, monotone, max stable step 2.00
+kv_blocks: gain 1.50, damped_oscillation, max stable step 0.80
+batch_0      admitted=True  paid  6.400 reason=None
+batch_1      admitted=False paid  0.000 reason=tenant_budget_exhausted
+batch_2      admitted=False paid  0.000 reason=tenant_budget_exhausted
+interactive  admitted=True  paid  4.400 reason=None
+budget rejections: 2
+```
 
 ---
 
@@ -222,4 +244,4 @@ Each library implements one mechanism for one decision an autonomous agent syste
 ---
 ## License
 
-MIT License — Copyright (c) 2026 David Engelmann. See [LICENSE](./LICENSE).
+MIT License. Copyright (c) 2026 David Engelmann. See [LICENSE](./LICENSE).
