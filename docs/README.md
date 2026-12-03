@@ -5,10 +5,14 @@ This folder documents the `pigou` crate and its Python bindings. Every page name
 | Page | What it covers |
 | :--- | :--- |
 | [api.md](./api.md) | Each public type and function, its inputs, its result fields and the errors it returns |
+| [how-it-works.md](./how-it-works.md) | The quickstart tolls, the price update and a `naor_toll` case worked by hand, with a block that prints each number |
+| [../examples/README.md](../examples/README.md) | An index of the examples |
 | [../README.md](../README.md) | What the crate does, a run from a clone with its real output, and the scope table |
 | [../crates/pigou/examples/quickstart.rs](../crates/pigou/examples/quickstart.rs) | The Rust example shown in the README |
 | [../examples/quickstart.py](../examples/quickstart.py) | The same flow through the Python bindings |
+| [../examples/price_loop.py](../examples/price_loop.py) | `observe_epoch` moving one price toward its target, checked against the update formula, and a read-only `evaluate_request` quote |
 | [../examples/stability_and_budgets.py](../examples/stability_and_budgets.py) | Step-size stability classes, the per-dimension stability report and a per-tenant budget cap |
+| [../examples/busy_epoch.py](../examples/busy_epoch.py) | An overloaded `clear_epoch` with every decision and the epoch's accounting, explained in [../examples/README.md](../examples/README.md#a-busy-epoch) |
 | [../crates/pigou/tests/phase2_stability_budgets.rs](../crates/pigou/tests/phase2_stability_budgets.rs) | Tests that drive the real price loop to check the stability bound, and the tenant budget rules |
 | [../benchmarks/bench_congestion_storm.py](../benchmarks/bench_congestion_storm.py) | The benchmark script, with recorded results in [../benchmarks/results/latest.json](../benchmarks/results/latest.json) |
 | [demo/capture.py](./demo/capture.py) | Renders a real command's output to an SVG, used for [../assets/demo.svg](../assets/demo.svg) |

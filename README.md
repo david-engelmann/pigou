@@ -68,6 +68,8 @@ The example is [`crates/pigou/examples/quickstart.rs`](./crates/pigou/examples/q
 
 - [docs/README.md](./docs/README.md) is the docs index.
 - [docs/api.md](./docs/api.md) covers each public function, its inputs and its result fields.
+- [docs/how-it-works.md](./docs/how-it-works.md) works the quickstart tolls and a queue-admission toll by hand.
+- [examples/README.md](./examples/README.md) lists the examples and what each one shows.
 - [CHANGELOG.md](./CHANGELOG.md) lists changes by release.
 - [CONTRIBUTING.md](./CONTRIBUTING.md) lists the local checks.
 - [SECURITY.md](./SECURITY.md) covers reporting a vulnerability.
@@ -154,6 +156,23 @@ Output:
 
 The low-value retry is turned away because its value of 0.9 is below its toll. [`examples/quickstart.py`](./examples/quickstart.py) runs a longer version of this flow.
 
+[`examples/price_loop.py`](./examples/price_loop.py) reports four epochs of usage to `observe_epoch` and prints each price next to the update formula, then prices one request with `evaluate_request`, which changes no state.
+
+```sh
+python examples/price_loop.py
+```
+
+Output:
+
+```text
+epoch 1: usage   95,000, price 0.001000 -> 0.001034 (formula 0.001034), utilization 0.95
+epoch 2: usage   95,000, price 0.001034 -> 0.001069 (formula 0.001069), utilization 0.95
+epoch 3: usage   75,000, price 0.001069 -> 0.001069 (formula 0.001069), utilization 0.75
+epoch 4: usage   50,000, price 0.001069 -> 0.001025 (formula 0.001025), utilization 0.50
+quote for summarize: admitted=True, toll 4.101, tip 0.500, surplus 0.899
+epoch unchanged by the quote: 4
+```
+
 ---
 
 ## Mathematical Specification
@@ -189,7 +208,7 @@ Tenant burst (cap 10.0, payment 6.0): admitted 1 of 3, budget rejections 2
 ```
 
 <!-- bench-provenance:start -->
-> **Library time:** median **91.96 ms** (IQR 84.50–147.74 ms) over 5 runs · median wall 376.19 ms · AMD EPYC 9D25 (Muse VM, shared) · rustc 1.91.1 · Python 3.12.3 · measured at parent 208c078 · [raw results](./benchmarks/results/latest.json)
+> **Library time:** median **91.96 ms** (IQR 84.50 to 147.74 ms) over 5 runs · median wall 376.19 ms · AMD EPYC 9D25 (shared VM) · rustc 1.91.1 · Python 3.12.3 · measured at parent 208c078 · [raw results](./benchmarks/results/latest.json)
 <!-- bench-provenance:end -->
 
 ## Step-Size Stability Bounds and Tenant Budgets (0.4.0)

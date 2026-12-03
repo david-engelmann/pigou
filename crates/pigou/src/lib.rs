@@ -47,76 +47,112 @@ const TIE_EPS: f64 = 1e-12;
 #[derive(Debug, Clone, PartialEq, Error)]
 pub enum PigouError {
     #[error("controller requires at least one resource dimension")]
+    /// The controller was given no resource dimensions.
     EmptyDimensions,
     #[error("resource id must be non-empty")]
+    /// A resource id is empty or only whitespace.
     EmptyResourceId,
     #[error("duplicate resource dimension id: '{0}'")]
+    /// Two resource dimensions share this id.
     DuplicateResourceId(String),
     #[error("unknown resource dimension id: '{0}'")]
+    /// This id does not name one of the controller's resource dimensions.
     UnknownResourceId(String),
     #[error("invalid capacity for '{id}': {value} (must be finite and > 0)")]
+    /// Dimension `id` has a capacity `value` that is not finite and positive.
     InvalidCapacity { id: String, value: f64 },
     #[error("invalid target_utilization for '{id}': {value} (must be finite and in (0, 1))")]
+    /// Dimension `id` has a target utilization `value` outside `(0, 1)`.
     InvalidTargetUtilization { id: String, value: f64 },
     #[error("invalid price bounds for '{id}': min={min}, max={max} (must be finite with 0 < min <= max)")]
+    /// Dimension `id` has price bounds that are not finite with `0 < min <= max`.
     InvalidPriceBounds { id: String, min: f64, max: f64 },
     #[error(
         "invalid initial_price for '{id}': {value} (must be finite and in [min_price, max_price])"
     )]
+    /// Dimension `id` has an initial price `value` outside `[min_price, max_price]`.
     InvalidInitialPrice { id: String, value: f64 },
     #[error("invalid step_size for '{id}': {value} (must be finite and in (0, 2])")]
+    /// Dimension `id` has a step size `value` outside `(0, 2]`.
     InvalidStepSize { id: String, value: f64 },
     #[error("invalid base_token_price: {0} (must be finite and >= 0)")]
+    /// `base_token_price` is NaN, infinite or negative. Holds the value.
     InvalidBaseTokenPrice(f64),
     #[error("invalid usage for '{id}': {value} (must be finite and >= 0)")]
+    /// Reported usage `value` for dimension `id` is negative or not finite.
     InvalidUsage { id: String, value: f64 },
     #[error("request id must be non-empty")]
+    /// A request id is empty or only whitespace.
     EmptyRequestId,
     #[error("duplicate request id: '{0}'")]
+    /// Two requests in one call share this id.
     DuplicateRequestId(String),
     #[error("invalid value for request '{id}': {value} (must be finite and >= 0)")]
+    /// Request `id` has a value that is negative or not finite.
     InvalidRequestValue { id: String, value: f64 },
     #[error("invalid priority_tip for request '{id}': {value} (must be finite and >= 0)")]
+    /// Request `id` has a priority tip that is negative or not finite.
     InvalidPriorityTip { id: String, value: f64 },
     #[error(
         "invalid demand for request '{req_id}' on '{res_id}': {value} (must be finite and >= 0)"
     )]
+    /// A request's demand on a resource is negative or not finite.
     InvalidDemand {
+        /// The request id.
         req_id: String,
+        /// The resource id.
         res_id: String,
+        /// The demand given.
         value: f64,
     },
     #[error("invalid token weight for '{id}': {value} (must be finite and >= 0)")]
+    /// A token weight for dimension `id` is negative or not finite.
     InvalidTokenWeight { id: String, value: f64 },
     #[error("invalid Naor queue parameter '{name}': {value} (must be finite and > 0)")]
+    /// The Naor parameter `name` is not finite and positive.
     InvalidNaorParam { name: &'static str, value: f64 },
     #[error("Kelly allocation requires at least one agent stream")]
+    /// `kelly_allocate` was given no weights.
     EmptyKellyStreams,
     #[error("invalid Kelly capacity: {0} (must be finite and > 0)")]
+    /// The Kelly capacity is not finite and positive. Holds the value.
     InvalidKellyCapacity(f64),
     #[error("invalid Kelly weight at index {index}: {value} (must be finite and > 0)")]
+    /// The Kelly weight at `index` is not finite and positive.
     InvalidKellyWeight { index: usize, value: f64 },
     #[error("invalid Kelly rate bounds at index {index}: min={min}, max={max} (must satisfy 0 <= min <= max, max > 0)")]
+    /// The Kelly bounds at `index` do not satisfy `0 <= min <= max` with `max > 0`.
     InvalidKellyBounds { index: usize, min: f64, max: f64 },
     #[error("Kelly minimum rate sum ({sum_min}) exceeds capacity ({capacity})")]
+    /// The Kelly minimum rates sum to `sum_min`, more than `capacity`.
     InfeasibleKellyMinimums { sum_min: f64, capacity: f64 },
     #[error("Kelly bounds length mismatch: weights={weights}, mins={mins}, maxs={maxs}")]
+    /// The Kelly minimum or maximum rate list is not the same length as the weights.
     KellyLengthMismatch {
+        /// Number of weights.
         weights: usize,
+        /// Number of minimum rates.
         mins: usize,
+        /// Number of maximum rates.
         maxs: usize,
     },
     #[error("invalid elasticity value: {0} (must be finite and > 0)")]
+    /// A demand elasticity is not finite and positive. Holds the value.
     InvalidElasticityValue(f64),
     #[error("invalid step_size value: {0} (must be finite and > 0)")]
+    /// A step size is not finite and positive. Holds the value.
     InvalidStepSizeValue(f64),
     #[error("missing demand elasticity for resource dimension: '{0}'")]
+    /// `stability_report` has no elasticity for this dimension.
     MissingElasticity(String),
     #[error("tenant id must be non-empty")]
+    /// A tenant id is empty or only whitespace.
     EmptyTenantId,
     #[error("invalid budget cap for tenant '{id}': {value} (must be finite and >= 0)")]
+    /// Tenant `id` has a budget cap `value` that is negative or not finite.
     InvalidTenantBudget { id: String, value: f64 },
     #[error("corrupted binary state snapshot: {0}")]
+    /// A binary snapshot passed to `from_bytes` could not be decoded. Holds the reason.
     CorruptedSnapshot(&'static str),
 }
 
@@ -147,12 +183,19 @@ impl NeumaierSum {
 /// Configuration of a scarce shared resource dimension (e.g. `input_tpm`, `kv_blocks`, `tool_slots`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct ResourceDimension {
+    /// Unique, non-empty dimension id.
     pub id: String,
+    /// Units of this resource available per epoch, finite and `> 0`.
     pub capacity: f64,
+    /// Share of capacity the price loop steers usage toward, in `(0, 1)`.
     pub target_utilization: f64,
+    /// Lowest price the loop can set, finite and `> 0`.
     pub min_price: f64,
+    /// Highest price the loop can set, at least `min_price`.
     pub max_price: f64,
+    /// Step size of the multiplicative price update, in `(0, 2]`.
     pub step_size: f64,
+    /// Starting price, in `[min_price, max_price]`.
     pub initial_price: f64,
 }
 
@@ -238,6 +281,7 @@ pub enum RejectionReason {
 
 impl RejectionReason {
     #[must_use]
+    /// The reason's name as used in Python, such as `below_base_fee`.
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::BelowBaseFee => "below_base_fee",
@@ -251,13 +295,17 @@ impl RejectionReason {
 /// Candidate multi-resource request submitted to [`CongestionController`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AdmissionRequest {
+    /// Unique, non-empty request id.
     pub id: String,
     /// Tenant (agent, team, or workload owner) charged for this request.
     /// Empty means untenanted: no per-tenant budget cap applies.
     #[serde(default)]
     pub tenant_id: String,
+    /// What admitting the request is worth to its sender, finite and `>= 0`. A request worth less than its toll is rejected.
     pub value: f64,
+    /// Units demanded per resource id, each finite and `>= 0`.
     pub demands: BTreeMap<String, f64>,
+    /// Extra amount offered for priority, finite and `>= 0`. It is capped at the request's surplus and used to rank requests.
     pub priority_tip: f64,
 }
 
@@ -326,40 +374,64 @@ impl AdmissionRequest {
 /// Read-only evaluation or clearing outcome for a single [`AdmissionRequest`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct AdmissionDecision {
+    /// The request this decision is for.
     pub request_id: String,
+    /// Whether the request was admitted.
     pub admitted: bool,
+    /// Sum over the request's demands of demand times current price.
     pub base_toll: f64,
+    /// The tip actually charged, the priority tip capped at `value - base_toll`. 0 when rejected.
     pub effective_tip: f64,
+    /// `base_toll` plus `effective_tip` when admitted, 0 when rejected.
     pub total_payment: f64,
+    /// `value - base_toll` when admitted, 0 when rejected.
     pub net_surplus: f64,
+    /// Why the request was rejected, or `None` when admitted.
     pub rejection_reason: Option<RejectionReason>,
 }
 
 /// Snapshot of current shadow prices and utilization across all managed dimensions.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct EpochQuote {
+    /// Number of epochs observed so far.
     pub epoch: u64,
+    /// Current price per resource id.
     pub resource_prices: BTreeMap<String, f64>,
+    /// Last observed usage divided by capacity, per resource id.
     pub utilizations: BTreeMap<String, f64>,
+    /// `base_token_price` plus the sum of every resource price, unweighted. For weighted conversion use `kantor_shadow_price`.
     pub composite_token_price: f64,
+    /// Highest value in `utilizations`.
     pub max_utilization: f64,
+    /// Resources whose last utilization ran above their target utilization.
     pub overloaded_resources: Vec<String>,
 }
 
 /// Full outcome of [`CongestionController::clear_epoch`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct EpochClearResult {
+    /// The epoch this clear ran in, before prices advanced.
     pub epoch: u64,
+    /// One decision per request, in input order.
     pub decisions: Vec<AdmissionDecision>,
+    /// Ids of the admitted requests.
     pub admitted_ids: Vec<String>,
+    /// Requests rejected because their value was below their toll.
     pub rejected_below_fee: usize,
+    /// Requests rejected for capacity, either too large for one epoch or out of remaining capacity.
     pub rejected_capacity: usize,
     #[serde(default)]
+    /// Requests rejected because their tenant's budget cap would be exceeded.
     pub rejected_tenant_budget: usize,
+    /// Admitted usage per resource id, which drives the price update.
     pub admitted_usage: BTreeMap<String, f64>,
+    /// Sum of the base tolls of admitted requests.
     pub total_base_tolls_burned: f64,
+    /// Sum of the effective tips of admitted requests.
     pub total_tips_paid: f64,
+    /// Sum of the values of admitted requests.
     pub realized_net_welfare: f64,
+    /// The quote after prices were updated from `admitted_usage`.
     pub next_quote: EpochQuote,
 }
 
@@ -390,6 +462,7 @@ pub enum StepStability {
 
 impl StepStability {
     #[must_use]
+    /// The class's name as used in Python, such as `monotone`.
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Monotone => "monotone",
@@ -467,13 +540,19 @@ pub fn max_monotone_step_size(elasticity: f64) -> Result<f64, PigouError> {
 /// Stability classification of one dimension at a stated demand elasticity.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct DimensionStability {
+    /// The dimension this row describes.
     pub resource_id: String,
+    /// The dimension's configured step size.
     pub step_size: f64,
+    /// The demand elasticity given for it.
     pub elasticity: f64,
     /// Loop gain `step_size * elasticity`; stability requires `gain < 2`.
     pub gain: f64,
+    /// Stability class of the loop at this gain.
     pub classification: StepStability,
+    /// Largest step size that still converges at this elasticity, `2 / elasticity`.
     pub max_stable_step_size: f64,
+    /// Largest step size that converges without overshoot at this elasticity, `1 / elasticity`.
     pub max_monotone_step_size: f64,
 }
 
@@ -534,16 +613,19 @@ impl CongestionController {
     }
 
     #[must_use]
+    /// Number of epochs observed so far.
     pub const fn epoch(&self) -> u64 {
         self.epoch
     }
 
     #[must_use]
+    /// Base per-token price added to every composite price.
     pub const fn base_token_price(&self) -> f64 {
         self.base_token_price
     }
 
     #[must_use]
+    /// The controller's resource dimensions, in construction order.
     pub fn dimensions(&self) -> &[ResourceDimension] {
         &self.dimensions
     }
@@ -1107,13 +1189,21 @@ impl CongestionController {
 /// Exact Pinhas Naor (1969) M/M/1 queue admission schedule and Pigouvian entry toll.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct NaorSchedule {
+    /// Queue length past which arrivals should be turned away to maximize total welfare.
     pub optimal_threshold: u64,
+    /// Queue length self-interested arrivals would accept, `floor(service_reward * service_rate / waiting_cost)`.
     pub selfish_threshold: u64,
+    /// Midpoint of `toll_low` and `toll_high`, 0 when no toll is needed.
     pub optimal_toll: f64,
+    /// Lowest entry toll that stops self-interested arrivals at `optimal_threshold`.
     pub toll_low: f64,
+    /// Highest entry toll that stops self-interested arrivals at `optimal_threshold`.
     pub toll_high: f64,
+    /// Steady-state welfare per unit time with the cap at `optimal_threshold`.
     pub social_welfare_optimal: f64,
+    /// Steady-state welfare per unit time with the cap at `selfish_threshold`.
     pub social_welfare_selfish: f64,
+    /// `social_welfare_optimal` minus `social_welfare_selfish`, never below 0.
     pub deadweight_loss_recovered: f64,
 }
 
@@ -1277,9 +1367,13 @@ pub fn naor_toll(
 /// Result of [`kelly_allocate`] constrained proportional-fairness rate allocation.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct KellyAllocation {
+    /// Rate per stream, in the order of the weights.
     pub rates: Vec<f64>,
+    /// Price on capacity at the optimum. Each rate is its weight divided by this price, clamped to its bounds. 0 when every maximum fits within capacity.
     pub shadow_price: f64,
+    /// Sum of `rates`.
     pub total_allocated: f64,
+    /// `sum(w_i * ln(rate_i))` at the allocation.
     pub social_log_welfare: f64,
 }
 
