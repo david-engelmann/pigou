@@ -5,6 +5,8 @@ This folder documents the `pigou` crate and its Python bindings. Every page name
 | Page | What it covers |
 | :--- | :--- |
 | [api.md](./api.md) | Each public type and function, its inputs, its result fields and the errors it returns |
+| [how-it-works.md](./how-it-works.md) | The quickstart tolls, the price update and a `naor_toll` case worked by hand, with a block that prints each number |
+| [../examples/README.md](../examples/README.md) | An index of the examples |
 | [../README.md](../README.md) | What the crate does, a run from a clone with its real output, and the scope table |
 | [../crates/pigou/examples/quickstart.rs](../crates/pigou/examples/quickstart.rs) | The Rust example shown in the README |
 | [../examples/quickstart.py](../examples/quickstart.py) | The same flow through the Python bindings |
