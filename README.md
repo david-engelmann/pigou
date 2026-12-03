@@ -98,19 +98,17 @@ python docs/demo/capture.py --out assets/demo.svg --title "pigou congestion stor
 
 ## Installation
 
-### Python (`PyPI` — prebuilt `abi3` wheels)
+The `pigou` crate and Python package are not published to crates.io or PyPI yet, so install from the GitHub repository.
+
+### Rust (from git, no Python dependencies)
 
 ```bash
-pip install pigou
-# or with uv:
-uv add pigou
+cargo add pigou --git https://github.com/david-engelmann/pigou
 ```
 
-### Rust (`crates.io` — zero Python dependencies)
+### Python (build from a clone)
 
-```bash
-cargo add pigou
-```
+The bindings build with [maturin](https://www.maturin.rs/) inside a virtual environment, as shown in the [Quickstart](#quickstart) below. They are built as `abi3` for Python 3.9 and newer.
 
 ---
 
