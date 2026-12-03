@@ -6,9 +6,7 @@
 
 **Pigouvian congestion tolls, EIP-1559 multi-resource token base-fees, and Naor (1969) queue admission control for multi-agent fleets.**
 
-[![Crates.io](https://img.shields.io/crates/v/pigou.svg?style=flat-square&logo=rust)](https://crates.io/crates/pigou)
-[![PyPI](https://img.shields.io/pypi/v/pigou.svg?style=flat-square&logo=python&logoColor=white)](https://pypi.org/project/pigou/)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20(abi3)-3776AB?style=flat-square&logo=python&logoColor=white)](https://pypi.org/project/pigou/)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20(abi3)-3776AB?style=flat-square&logo=python&logoColor=white)](./crates/pigou-py/pyproject.toml)
 [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-10B981?style=flat-square&logo=rust)](./crates/pigou/src/lib.rs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](./LICENSE)
 
@@ -16,11 +14,71 @@
 
 ---
 
+`pigou` charges each request a toll equal to its demand on each shared resource times that resource's current price, admits the requests whose value covers the toll in order of tip per unit of capacity used, and then raises or lowers each price by how far admitted usage landed from the target load.
+
+## Run It
+
+From a fresh clone, with a stable Rust toolchain:
+
+```sh
+git clone https://github.com/david-engelmann/pigou
+cd pigou
+cargo run -q -p pigou --example quickstart
+```
+
+Output:
+
+```text
+Admitted: ["interactive_fix"] | Next shadow price: 0.036351
+Naor threshold: n*=13 (vs selfish=80), toll*=9.975
+Kelly TPM shares: [10000.0, 30000.0, 60000.0]
+```
+
+The example is [`crates/pigou/examples/quickstart.rs`](./crates/pigou/examples/quickstart.rs). It clears one epoch with two requests over token and KV-cache capacity, where the low-value retry does not cover its toll and is turned away. It then computes the queue admission cutoff and entry toll for one M/M/1 server, and splits 100,000 tokens per minute across three weighted streams.
+
+## Scope
+
+| In scope | Entry point |
+| :--- | :--- |
+| Per-resource prices that move multiplicatively toward a target utilization, bounded by a minimum and maximum price | `ResourceDimension::new`, `CongestionController::observe_epoch` |
+| Clearing one epoch of multi-resource requests, shedding those whose value is below the toll and packing the rest within hard capacity | `CongestionController::clear_epoch` |
+| Pricing a single request against current prices without changing state | `CongestionController::evaluate_request` |
+| One per-token price for a context compiler, combining a base price with weighted resource prices | `CongestionController::kantor_shadow_price` |
+| Welfare-maximizing admission cutoff and entry toll for an M/M/1 queue | `naor_toll` |
+| Proportional-fair rate split under a capacity with optional per-stream bounds | `kelly_allocate` |
+| Checking that a price loop settles, given the demand elasticity at its target | `classify_step_size`, `max_stable_step_size`, `CongestionController::stability_report` |
+| Capping one tenant's spend per epoch across its requests | `AdmissionRequest::with_tenant`, `CongestionController::set_tenant_budget` |
+| Python bindings for the same API | `crates/pigou-py` |
+
+| Out of scope | Notes |
+| :--- | :--- |
+| Measuring usage, enforcing quotas or retrying requests | You report usage and requests, and act on the decisions it returns |
+| Collecting payments | Tolls and tips are computed amounts only |
+| Queue models other than M/M/1 | `naor_toll` assumes Poisson arrivals and exponential service |
+| Networking and persistence | Pure library with `serde` and `thiserror` as its only dependencies, plus byte snapshots via `to_bytes` and `from_bytes` |
+
+## Related Repos
+
+- [`vickrey`](https://github.com/david-engelmann/vickrey) runs procurement auctions and audit escrows for contracted work.
+- [`harsanyi`](https://github.com/david-engelmann/harsanyi) assigns credit to agents in a pipeline and prunes the ones that cost more than they add.
+- [`chow`](https://github.com/david-engelmann/chow) routes work through inspection tiers and spot audits.
+- [`deror`](https://github.com/david-engelmann/deror) allocates shared resources without money.
+
+## Docs
+
+- [docs/README.md](./docs/README.md) is the docs index.
+- [docs/api.md](./docs/api.md) covers each public function, its inputs and its result fields.
+- [CHANGELOG.md](./CHANGELOG.md) lists changes by release.
+- [CONTRIBUTING.md](./CONTRIBUTING.md) lists the local checks.
+- [SECURITY.md](./SECURITY.md) covers reporting a vulnerability.
+
+---
+
 ## Why `pigou` Exists
 
 During traffic spikes or recursive subagent fan-out storms, shared TPM quotas, GPU KV-cache blocks, and tool concurrency slots saturate simultaneously. Unpriced FIFO gateways trigger **HTTP 429 retry storms** that burn preflight overhead on doomed retries, while static per-agent quotas (`C / N`) strand idle capacity whenever only a subset of agents burst.
 
-Named after **Arthur Cecil Pigou** (1920), `pigou` prices multi-dimensional congestion in real time via multiplicative **EIP-1559 / Kelly (1998) shadow prices**, sheds low-value speculative spam before execution, solves **Pinhas Naor's (1969) exact M/M/1 queue admission toll**, and emits live per-token shadow prices `$\lambda_t$` directly into `kantor`.
+Named after **Arthur Cecil Pigou** (1920), `pigou` prices multi-dimensional congestion in real time via multiplicative **EIP-1559 / Kelly (1998) shadow prices**, sheds low-value speculative spam before execution, solves **Pinhas Naor's (1969) exact M/M/1 queue admission toll**, and computes a per-token shadow price `$\lambda_t$` that a context compiler such as `kantor` can read.
 
 ![pigou congestion storm money shot](./assets/money-shot.svg)
 
@@ -28,29 +86,48 @@ Named after **Arthur Cecil Pigou** (1920), `pigou` prices multi-dimensional cong
 
 ## Live Terminal Session
 
-![pigou live terminal session](./assets/demo.svg)
+![pigou benchmark terminal capture](./assets/demo.svg)
+
+This image is the benchmark's real output. [`docs/demo/capture.py`](./docs/demo/capture.py) runs the command and draws what it prints, so the image can be refreshed after a change. With the virtual environment from the Quickstart below active, run
+
+```sh
+python docs/demo/capture.py --out assets/demo.svg --title "pigou congestion storm benchmark" --shown-command "python benchmarks/bench_congestion_storm.py" -- python benchmarks/bench_congestion_storm.py
+```
 
 ---
 
 ## Installation
 
-### Python (`PyPI` — prebuilt `abi3` wheels)
+The `pigou` crate and Python package are not published to crates.io or PyPI yet; install from GitHub.
+
+### Rust (from git, zero Python dependencies)
 
 ```bash
-pip install pigou
-# or with uv:
-uv add pigou
+cargo add pigou --git https://github.com/david-engelmann/pigou
 ```
 
-### Rust (`crates.io` — zero Python dependencies)
+### Python (build from a clone)
 
 ```bash
-cargo add pigou
+python3 -m venv .venv
+./.venv/bin/pip install maturin
+./.venv/bin/maturin develop --release --manifest-path crates/pigou-py/Cargo.toml
 ```
 
 ---
 
 ## Quickstart
+
+The Python module is built from a clone into a virtual environment.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+pip install maturin
+maturin develop --release --manifest-path crates/pigou-py/Cargo.toml
+```
+
+Then, with that environment active:
 
 ```python
 import pigou
@@ -66,7 +143,16 @@ res = ctrl.clear_epoch([
     pigou.AdmissionRequest("spec_retry", value=0.9, demands={"input_tpm": 8_000.0, "kv_blocks": 28.0}),
 ])
 lambda_t = ctrl.kantor_shadow_price({"input_tpm": 1.0, "kv_blocks": 1.0 / 256.0})
+print(res.admitted_ids, f"{lambda_t:.6f}")
 ```
+
+Output:
+
+```text
+['urgent_fix'] 0.000376
+```
+
+The low-value retry is turned away because its value of 0.9 is below its toll. [`examples/quickstart.py`](./examples/quickstart.py) runs a longer version of this flow.
 
 ---
 
@@ -116,22 +202,24 @@ A price loop is only useful if it settles. Linearizing the update around its fix
 
 ## The Agent Economics Suite
 
-| Library | Mechanism | Production Problem Solved |
-| :--- | :--- | :--- |
-| [**`chow`**](https://github.com/david-engelmann/chow) | Costly State Verification & Bellman Cascades | Routes noisy inspection tiers & Stackelberg spot audits (`-75.0%` cost vs. static cutoff). |
-| [**`wald`**](https://github.com/david-engelmann/wald) | Anytime-Valid Betting E-Processes & A/B | Sequential evals, drift detectors & `e-BH` FDR (`-63.6%` samples, valid $\alpha \le 5\%$). |
-| [**`brierbook`**](https://github.com/david-engelmann/brierbook) | Cholesky Correlation LMSR & Truth Serum | Discounts correlated LLM judge clones + small-$N$ RBTS (`82.2%` vs. `63.0%` majority vote). |
-| [**`kantor`**](https://github.com/david-engelmann/kantor) | Picard Min-Cut & Shadow-Price Context Compiler | Exact DAG ancestor closures with KV-cache & spam pricing (`100.3%` util @ `19.0%` cost). |
-| [**`deror`**](https://github.com/david-engelmann/deror) | Karma Clearinghouse, Bundles & Cycle Netting | Non-monetary Gale-Shapley / Walrasian locks & deadlock swaps (`1.0 ep` p99, `0` lockouts). |
-| **`pigou`** *(this repo)* | EIP-1559 Congestion Tolls & Naor Admission | Multi-resource token base-fees & queue tolls (`0` HTTP 429 storms, live `kantor` $\lambda_t$). |
-| [**`weitzman`**](https://github.com/david-engelmann/weitzman) | Pandora's Box Optimal Sequential Search | Exact reservation-price Best-of-$N$ & DAG probing (`>55%` compute saved vs. fixed Best-of-$N$). |
-| [**`harsanyi`**](https://github.com/david-engelmann/harsanyi) | Counterfactual DAG Shapley & Agent Pruning | Order-ideal Harsanyi attribution, synergy matrices & deadweight subagent pruning. |
-| [**`vickrey`**](https://github.com/david-engelmann/vickrey) | Second-Score Auctions, VCG & Escrows | Multi-attribute subagent procurement & Holmström–Laffont anti-shirking bonds. |
-| [**`kamenica`**](https://github.com/david-engelmann/kamenica) | Rational Inattention & Persuasion Auditing | Blahut–Arimoto telemetry compression & selective-disclosure sycophancy detection. |
-| [**`walras`**](https://github.com/david-engelmann/walras) | Fisher DRF & Arrow–Debreu General Equilibrium | Multi-resource Eisenberg–Gale / Leontief DRF shadow prices & 11-crate full-stack clearing. |
+Each library implements one mechanism for one decision an autonomous agent system makes repeatedly.
+
+| Library | Mechanism |
+| :--- | :--- |
+| [`chow`](https://github.com/david-engelmann/chow) | Costly state verification, Bellman cascades, and spot-audit scheduling |
+| [`wald`](https://github.com/david-engelmann/wald) | Anytime-valid betting e-processes, confidence sequences, and drift detectors |
+| [`brierbook`](https://github.com/david-engelmann/brierbook) | Correlation-discounted judge markets, calibration reports, and Bayesian Truth Serum |
+| [`kantor`](https://github.com/david-engelmann/kantor) | Shadow-priced, dependency-closed context compilation and submodular overlap discounting |
+| [`deror`](https://github.com/david-engelmann/deror) | Non-monetary karma clearinghouse, matching, advance locks, and deadlock netting |
+| **`pigou`** *(this repo)* | Multi-resource congestion tolls, per-tenant budget caps, and queue admission pricing |
+| [`weitzman`](https://github.com/david-engelmann/weitzman) | Pandora's Box reservation prices, conjugate prior updates, and sequential search |
+| [`harsanyi`](https://github.com/david-engelmann/harsanyi) | Counterfactual DAG Shapley credit attribution, Owen sampling, and step pruning |
+| [`vickrey`](https://github.com/david-engelmann/vickrey) | Second-score procurement auctions, optimal reserve scores, VCG, and escrows |
+| [`kamenica`](https://github.com/david-engelmann/kamenica) | Rational-inattention channel frontier compression and persuasion auditing |
+| [`walras`](https://github.com/david-engelmann/walras) | Fisher, CES, and Arrow-Debreu general equilibrium clearing with KKT certificates |
+| [`scalepan`](https://github.com/david-engelmann/scalepan) | Pre-registered benchmarks comparing each mechanism against strong baselines |
 
 ---
-
 ## License
 
 MIT License — Copyright (c) 2026 David Engelmann. See [LICENSE](./LICENSE).

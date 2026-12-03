@@ -10,7 +10,7 @@ fn to_py_err(err: core::PigouError) -> PyErr {
     PyValueError::new_err(err.to_string())
 }
 
-#[pyclass(module = "pigou._pigou", frozen)]
+#[pyclass(module = "pigou._pigou", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct ResourceDimension {
     pub(crate) inner: core::ResourceDimension,
@@ -88,7 +88,7 @@ impl ResourceDimension {
     }
 }
 
-#[pyclass(module = "pigou._pigou", frozen)]
+#[pyclass(module = "pigou._pigou", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct AdmissionRequest {
     pub(crate) inner: core::AdmissionRequest,
@@ -148,7 +148,7 @@ impl AdmissionRequest {
     }
 }
 
-#[pyclass(module = "pigou._pigou", frozen)]
+#[pyclass(module = "pigou._pigou", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct AdmissionDecision {
     inner: core::AdmissionDecision,
@@ -204,7 +204,7 @@ impl AdmissionDecision {
     }
 }
 
-#[pyclass(module = "pigou._pigou", frozen)]
+#[pyclass(module = "pigou._pigou", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct EpochQuote {
     inner: core::EpochQuote,
@@ -250,7 +250,7 @@ impl EpochQuote {
     }
 }
 
-#[pyclass(module = "pigou._pigou", frozen)]
+#[pyclass(module = "pigou._pigou", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct EpochClearResult {
     inner: core::EpochClearResult,
@@ -426,7 +426,7 @@ impl CongestionController {
         let core_reqs: Vec<core::AdmissionRequest> =
             requests.into_iter().map(|r| r.inner).collect();
         let res = py
-            .allow_threads(|| self.inner.clear_epoch(&core_reqs, enforce_hard_caps))
+            .detach(|| self.inner.clear_epoch(&core_reqs, enforce_hard_caps))
             .map_err(to_py_err)?;
         Ok(EpochClearResult { inner: res })
     }
@@ -461,7 +461,7 @@ impl CongestionController {
     }
 }
 
-#[pyclass(module = "pigou._pigou", frozen)]
+#[pyclass(module = "pigou._pigou", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct NaorSchedule {
     inner: core::NaorSchedule,
@@ -520,7 +520,7 @@ impl NaorSchedule {
     }
 }
 
-#[pyclass(module = "pigou._pigou", frozen)]
+#[pyclass(module = "pigou._pigou", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct KellyAllocation {
     inner: core::KellyAllocation,
@@ -556,7 +556,7 @@ impl KellyAllocation {
     }
 }
 
-#[pyclass(module = "pigou._pigou", frozen)]
+#[pyclass(module = "pigou._pigou", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct DimensionStability {
     inner: core::DimensionStability,
@@ -647,7 +647,7 @@ fn kelly_allocate(
     max_rates: Option<Vec<f64>>,
 ) -> PyResult<KellyAllocation> {
     let inner = py
-        .allow_threads(|| {
+        .detach(|| {
             core::kelly_allocate(
                 &weights,
                 capacity,
