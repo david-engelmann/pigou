@@ -9,7 +9,7 @@
     417.8363980008726
   ],
   "machine": {
-    "cpu": "AMD EPYC 9D25 (Muse VM, shared)",
+    "cpu": "AMD EPYC 9D25 (shared VM)",
     "loadavg": [
       23.39306640625,
       19.85693359375,

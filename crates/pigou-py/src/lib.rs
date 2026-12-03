@@ -1,3 +1,6 @@
+#![warn(missing_docs)]
+//! Python bindings for `pigou` multi-resource congestion tolls, Kelly water-filling, and Naor queue pricing.
+
 use std::collections::BTreeMap;
 
 use pyo3::exceptions::PyValueError;
@@ -10,6 +13,7 @@ fn to_py_err(err: core::PigouError) -> PyErr {
     PyValueError::new_err(err.to_string())
 }
 
+/// Capacity, target utilization, price bounds, and step size for one congested resource.
 #[pyclass(module = "pigou._pigou", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct ResourceDimension {
@@ -88,6 +92,7 @@ impl ResourceDimension {
     }
 }
 
+/// Multi-resource demand vector, gross value, priority tip, and optional tenant id.
 #[pyclass(module = "pigou._pigou", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct AdmissionRequest {
@@ -148,6 +153,7 @@ impl AdmissionRequest {
     }
 }
 
+/// Per-request admission verdict, toll, tip, net utility, and rejection reason.
 #[pyclass(module = "pigou._pigou", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct AdmissionDecision {
@@ -204,6 +210,7 @@ impl AdmissionDecision {
     }
 }
 
+/// Current resource prices, implied token shadow price, and per-dimension overload ratios.
 #[pyclass(module = "pigou._pigou", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct EpochQuote {
@@ -250,6 +257,7 @@ impl EpochQuote {
     }
 }
 
+/// Batch admission decisions, resource usage, tolls burned, tips, welfare, and updated quote.
 #[pyclass(module = "pigou._pigou", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct EpochClearResult {
@@ -332,6 +340,7 @@ impl EpochClearResult {
     }
 }
 
+/// Stateful multi-resource EIP-1559 congestion toll and admission controller.
 #[pyclass(module = "pigou._pigou")]
 pub struct CongestionController {
     inner: core::CongestionController,
@@ -461,6 +470,7 @@ impl CongestionController {
     }
 }
 
+/// Optimal admission threshold, entry toll, and social welfare for an `M/M/1` queue.
 #[pyclass(module = "pigou._pigou", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct NaorSchedule {
@@ -520,6 +530,7 @@ impl NaorSchedule {
     }
 }
 
+/// Weighted proportional-fair rate allocation within per-stream min/max bounds.
 #[pyclass(module = "pigou._pigou", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct KellyAllocation {
@@ -556,6 +567,7 @@ impl KellyAllocation {
     }
 }
 
+/// Closed-loop discrete-time stability gain and step-size bound for one resource dimension.
 #[pyclass(module = "pigou._pigou", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct DimensionStability {

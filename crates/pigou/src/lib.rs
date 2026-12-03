@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+#![warn(missing_docs)]
 //! Pigouvian congestion tolls, EIP-1559 multi-resource token base-fees, Pinhas Naor (1969)
 //! M/M/1 queue admission thresholds, and Kelly (1998) proportional-fairness rate allocation.
 //!
@@ -60,27 +61,59 @@ pub enum PigouError {
     UnknownResourceId(String),
     #[error("invalid capacity for '{id}': {value} (must be finite and > 0)")]
     /// Dimension `id` has a capacity `value` that is not finite and positive.
-    InvalidCapacity { id: String, value: f64 },
+    InvalidCapacity {
+        /// Dimension id.
+        id: String,
+        /// Capacity given.
+        value: f64,
+    },
     #[error("invalid target_utilization for '{id}': {value} (must be finite and in (0, 1))")]
     /// Dimension `id` has a target utilization `value` outside `(0, 1)`.
-    InvalidTargetUtilization { id: String, value: f64 },
+    InvalidTargetUtilization {
+        /// Dimension id.
+        id: String,
+        /// Target utilization given.
+        value: f64,
+    },
     #[error("invalid price bounds for '{id}': min={min}, max={max} (must be finite with 0 < min <= max)")]
     /// Dimension `id` has price bounds that are not finite with `0 < min <= max`.
-    InvalidPriceBounds { id: String, min: f64, max: f64 },
+    InvalidPriceBounds {
+        /// Dimension id.
+        id: String,
+        /// Minimum price given.
+        min: f64,
+        /// Maximum price given.
+        max: f64,
+    },
     #[error(
         "invalid initial_price for '{id}': {value} (must be finite and in [min_price, max_price])"
     )]
     /// Dimension `id` has an initial price `value` outside `[min_price, max_price]`.
-    InvalidInitialPrice { id: String, value: f64 },
+    InvalidInitialPrice {
+        /// Dimension id.
+        id: String,
+        /// Initial price given.
+        value: f64,
+    },
     #[error("invalid step_size for '{id}': {value} (must be finite and in (0, 2])")]
     /// Dimension `id` has a step size `value` outside `(0, 2]`.
-    InvalidStepSize { id: String, value: f64 },
+    InvalidStepSize {
+        /// Dimension id.
+        id: String,
+        /// Step size given.
+        value: f64,
+    },
     #[error("invalid base_token_price: {0} (must be finite and >= 0)")]
     /// `base_token_price` is NaN, infinite or negative. Holds the value.
     InvalidBaseTokenPrice(f64),
     #[error("invalid usage for '{id}': {value} (must be finite and >= 0)")]
     /// Reported usage `value` for dimension `id` is negative or not finite.
-    InvalidUsage { id: String, value: f64 },
+    InvalidUsage {
+        /// Dimension id.
+        id: String,
+        /// Usage value given.
+        value: f64,
+    },
     #[error("request id must be non-empty")]
     /// A request id is empty or only whitespace.
     EmptyRequestId,
@@ -89,10 +122,20 @@ pub enum PigouError {
     DuplicateRequestId(String),
     #[error("invalid value for request '{id}': {value} (must be finite and >= 0)")]
     /// Request `id` has a value that is negative or not finite.
-    InvalidRequestValue { id: String, value: f64 },
+    InvalidRequestValue {
+        /// Request id.
+        id: String,
+        /// Request value given.
+        value: f64,
+    },
     #[error("invalid priority_tip for request '{id}': {value} (must be finite and >= 0)")]
     /// Request `id` has a priority tip that is negative or not finite.
-    InvalidPriorityTip { id: String, value: f64 },
+    InvalidPriorityTip {
+        /// Request id.
+        id: String,
+        /// Priority tip given.
+        value: f64,
+    },
     #[error(
         "invalid demand for request '{req_id}' on '{res_id}': {value} (must be finite and >= 0)"
     )]
@@ -107,10 +150,20 @@ pub enum PigouError {
     },
     #[error("invalid token weight for '{id}': {value} (must be finite and >= 0)")]
     /// A token weight for dimension `id` is negative or not finite.
-    InvalidTokenWeight { id: String, value: f64 },
+    InvalidTokenWeight {
+        /// Dimension id.
+        id: String,
+        /// Token weight given.
+        value: f64,
+    },
     #[error("invalid Naor queue parameter '{name}': {value} (must be finite and > 0)")]
     /// The Naor parameter `name` is not finite and positive.
-    InvalidNaorParam { name: &'static str, value: f64 },
+    InvalidNaorParam {
+        /// Parameter name.
+        name: &'static str,
+        /// Parameter value given.
+        value: f64,
+    },
     #[error("Kelly allocation requires at least one agent stream")]
     /// `kelly_allocate` was given no weights.
     EmptyKellyStreams,
@@ -119,13 +172,30 @@ pub enum PigouError {
     InvalidKellyCapacity(f64),
     #[error("invalid Kelly weight at index {index}: {value} (must be finite and > 0)")]
     /// The Kelly weight at `index` is not finite and positive.
-    InvalidKellyWeight { index: usize, value: f64 },
+    InvalidKellyWeight {
+        /// Stream index.
+        index: usize,
+        /// Weight value given.
+        value: f64,
+    },
     #[error("invalid Kelly rate bounds at index {index}: min={min}, max={max} (must satisfy 0 <= min <= max, max > 0)")]
     /// The Kelly bounds at `index` do not satisfy `0 <= min <= max` with `max > 0`.
-    InvalidKellyBounds { index: usize, min: f64, max: f64 },
+    InvalidKellyBounds {
+        /// Stream index.
+        index: usize,
+        /// Minimum rate given.
+        min: f64,
+        /// Maximum rate given.
+        max: f64,
+    },
     #[error("Kelly minimum rate sum ({sum_min}) exceeds capacity ({capacity})")]
     /// The Kelly minimum rates sum to `sum_min`, more than `capacity`.
-    InfeasibleKellyMinimums { sum_min: f64, capacity: f64 },
+    InfeasibleKellyMinimums {
+        /// Sum of minimum rates.
+        sum_min: f64,
+        /// Total capacity given.
+        capacity: f64,
+    },
     #[error("Kelly bounds length mismatch: weights={weights}, mins={mins}, maxs={maxs}")]
     /// The Kelly minimum or maximum rate list is not the same length as the weights.
     KellyLengthMismatch {
@@ -150,7 +220,12 @@ pub enum PigouError {
     EmptyTenantId,
     #[error("invalid budget cap for tenant '{id}': {value} (must be finite and >= 0)")]
     /// Tenant `id` has a budget cap `value` that is negative or not finite.
-    InvalidTenantBudget { id: String, value: f64 },
+    InvalidTenantBudget {
+        /// Tenant id.
+        id: String,
+        /// Budget cap given.
+        value: f64,
+    },
     #[error("corrupted binary state snapshot: {0}")]
     /// A binary snapshot passed to `from_bytes` could not be decoded. Holds the reason.
     CorruptedSnapshot(&'static str),
