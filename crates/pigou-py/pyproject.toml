@@ -5,12 +5,12 @@ build-backend = "maturin"
 [project]
 name = "pigou"
 version = "0.4.0"
-description = "Pigouvian congestion tolls, EIP-1559 token base-fees, and Naor queue admission control"
+description = "Value-ordered admission control and congestion pricing for AI agent fleets to prevent 429 retry storms"
 readme = "../../README.md"
 requires-python = ">=3.9"
 license = { file = "../../LICENSE" }
 authors = [{ name = "David Engelmann" }]
-keywords = ["congestion-control", "agent-economics", "eip-1559", "rate-limiting", "shadow-prices"]
+keywords = ["ai-agents", "rate-limiting", "congestion-control", "queueing", "admission-control"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",

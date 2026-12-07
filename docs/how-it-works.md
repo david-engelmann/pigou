@@ -49,7 +49,7 @@ An entry toll gets self-interested arrivals to stop at 3 on their own. With a to
 
 ## Check it yourself
 
-With the environment from the README's [Python build](../README.md#python-build-from-a-clone) active, this block prints each result above.
+With the environment from the README's [Python build](../README.md#install--docs) active, this block prints each result above.
 
 ```python
 import pigou

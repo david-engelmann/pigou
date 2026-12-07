@@ -1,6 +1,6 @@
 <div align="center">
 
-![pigou, congestion tolls and live token base fees](./assets/banner.jpg)
+![pigou, value-ordered queue admission to prevent 429 retry storms](./assets/banner.jpg)
 
 # pigou
 

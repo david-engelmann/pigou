@@ -6,9 +6,9 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 documentation = "https://docs.rs/pigou"
-description = "Pigouvian congestion tolls, EIP-1559 token base-fees, and Naor queue admission control"
+description = "Value-ordered admission control and congestion pricing for AI agent fleets to prevent 429 retry storms"
 readme = "../../README.md"
-keywords = ["congestion-control", "economics", "eip-1559", "queueing", "rate-limiting"]
+keywords = ["ai-agents", "rate-limiting", "congestion-control", "queueing", "admission-control"]
 categories = ["algorithms", "mathematics", "science"]
 
 [dependencies]
