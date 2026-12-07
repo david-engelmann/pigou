@@ -17,6 +17,8 @@ from ._pigou import (
     naor_toll,
 )
 
+__version__ = "0.4.0"
+
 __all__ = [
     "AdmissionDecision",
     "AdmissionRequest",

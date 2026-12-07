@@ -1191,9 +1191,15 @@ impl CongestionController {
         cur += 4;
         let base_token_price = read_f64(bytes, &mut cur)?;
         let epoch = read_u64(bytes, &mut cur)?;
-        let count = read_u64(bytes, &mut cur)? as usize;
+        let count = usize::try_from(read_u64(bytes, &mut cur)?)
+            .map_err(|_| PigouError::CorruptedSnapshot("dimension count overflow"))?;
         if count == 0 || count > 10_000 {
             return Err(PigouError::CorruptedSnapshot("invalid dimension count"));
+        }
+        if count.saturating_mul(64) > bytes.len().saturating_sub(cur) {
+            return Err(PigouError::CorruptedSnapshot(
+                "dimension count exceeds remaining bytes",
+            ));
         }
 
         let mut dimensions = Vec::with_capacity(count);
@@ -1233,9 +1239,15 @@ impl CongestionController {
         // they existed end right after the dimensions and load with no caps.
         let mut tenant_budgets = BTreeMap::new();
         if cur < bytes.len() {
-            let budget_count = read_u64(bytes, &mut cur)? as usize;
+            let budget_count = usize::try_from(read_u64(bytes, &mut cur)?)
+                .map_err(|_| PigouError::CorruptedSnapshot("tenant budget count overflow"))?;
             if budget_count > 100_000 {
                 return Err(PigouError::CorruptedSnapshot("invalid tenant budget count"));
+            }
+            if budget_count.saturating_mul(16) > bytes.len().saturating_sub(cur) {
+                return Err(PigouError::CorruptedSnapshot(
+                    "tenant budget count exceeds remaining bytes",
+                ));
             }
             for _ in 0..budget_count {
                 let tenant_id = read_str(bytes, &mut cur)?;

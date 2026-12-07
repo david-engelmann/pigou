@@ -5,6 +5,7 @@ All notable changes to `pigou` are documented in this file.
 ## [Unreleased]
 
 ### Changed
+- Launch-readiness packaging & polish: `crates/pigou/LICENSE` for clean `.crate` archives, Python package `__version__`, live CI badge in `README.md`, automated GitHub Release artifact upload in `release.yml`, `wasm32`-safe `usize::try_from` length decoding in `from_bytes`, remaining-byte bounds guard in `CongestionController::from_bytes`.
 - Upgraded `pigou-py` Python bindings from `pyo3 0.24` to `pyo3 0.30.1` (`abi3-py39`), added `docs/` API reference and index, and refreshed `assets/demo.svg` via `docs/demo/capture.py`.
 
 ### Added

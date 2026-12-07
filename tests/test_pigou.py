@@ -284,3 +284,8 @@ def test_tenant_budget_caps_and_snapshot_roundtrip() -> None:
     assert restored.tenant_budget("alpha") == pytest.approx(10.0)
     assert ctrl.remove_tenant_budget("alpha") == pytest.approx(10.0)
     assert ctrl.tenant_budget("alpha") is None
+
+def test_version() -> None:
+    import pigou
+    assert isinstance(pigou.__version__, str)
+    assert pigou.__version__ == "0.4.0"

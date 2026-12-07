@@ -18,6 +18,8 @@ __all__ = [
     "naor_toll",
 ]
 
+__version__: str
+
 @final
 class ResourceDimension:
     def __new__(

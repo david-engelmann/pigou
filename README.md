@@ -6,6 +6,7 @@
 
 **Pigouvian congestion tolls, EIP-1559 multi-resource token base-fees, and Naor (1969) queue admission control for multi-agent fleets.**
 
+[![CI](https://github.com/david-engelmann/pigou/actions/workflows/ci.yml/badge.svg)](https://github.com/david-engelmann/pigou/actions/workflows/ci.yml)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20(abi3)-3776AB?style=flat-square&logo=python&logoColor=white)](./crates/pigou-py/pyproject.toml)
 [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-10B981?style=flat-square&logo=rust)](./crates/pigou/src/lib.rs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](./LICENSE)

@@ -386,3 +386,15 @@ fn snapshot_roundtrip_preserves_quotes() {
         ctl.quote().resource_prices
     );
 }
+
+#[test]
+fn snapshot_rejects_inflated_dimension_count_header() {
+    let mut bad = Vec::from(*b"PG01");
+    bad.extend_from_slice(&0.01_f64.to_le_bytes()); // base_token_price
+    bad.extend_from_slice(&0_u64.to_le_bytes()); // epoch
+    bad.extend_from_slice(&10_000_u64.to_le_bytes()); // count
+    assert!(matches!(
+        CongestionController::from_bytes(&bad),
+        Err(pigou::PigouError::CorruptedSnapshot(_))
+    ));
+}
