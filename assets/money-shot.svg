@@ -1,43 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-label="pigou congestion storm money shot">
-  <style>
-    .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-  </style>
-  <rect width="960" height="440" rx="16" fill="#0B0F17" stroke="#1E293B" stroke-width="1.5"/>
-  <text x="28" y="35" fill="#F8FAFC" class="sans" font-size="16" font-weight="700">pigou, EIP-1559 Base-Fees &amp; Naor Queue Tolls (300 Epochs)</text>
-  <rect x="730" y="16" width="202" height="26" rx="13" fill="#064E3B" stroke="#10B981" stroke-width="1"/>
-  <text x="831" y="33" text-anchor="middle" fill="#6EE7B7" class="mono" font-size="11" font-weight="700">+33.6% WELFARE vs FIFO · 0 429s</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 480" width="1120" height="480" role="img" aria-label="pigou realized value and 429 prevention">
+  <rect width="1120" height="480" rx="16" fill="#0B1120"/>
+  <text x="28" y="38" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="20" font-weight="700">pigou: +34% Higher Fleet Value and Zero 429 Rate-Limit Storms</text>
+  <text x="28" y="61" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13">24 agents across 300 epochs with 2 fan-out traffic storms (benchmarks/results/latest.json)</text>
+  <rect x="795" y="20" width="297" height="32" rx="16" fill="#064E3B" fill-opacity="0.55" stroke="#10B981" stroke-width="1.2"/>
+  <text x="943.5" y="40" text-anchor="middle" fill="#6EE7B7" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="0.4">+33.6% VALUE · 0 RATE-LIMIT STORMS</text>
 
-  <!-- Left Card -->
-  <rect x="24" y="54" width="446" height="362" rx="12" fill="#111827" stroke="#1F2937"/>
-  <text x="44" y="80" fill="#E2E8F0" class="sans" font-size="12.5" font-weight="600">Naor (1969) Optimal vs Selfish Queue Cutoff n*(Λ)</text>
-  <line x1="68" y1="342" x2="438" y2="342" stroke="#334155" stroke-width="1.2"/>
-  <line x1="68" y1="110" x2="68" y2="342" stroke="#334155" stroke-width="1.2"/>
-  <polyline points="68.0,130.5 83.2,130.5 98.4,130.5 113.6,130.5 128.8,130.5 144.0,130.5 159.2,130.5 174.5,130.5 189.7,130.5 204.9,130.5 220.1,130.5 235.3,130.5 250.5,130.5 265.7,130.5 280.9,130.5 296.1,130.5 311.3,130.5 326.5,130.5 341.8,130.5 357.0,130.5 372.2,130.5 387.4,130.5 402.6,130.5 417.8,130.5 433.0,130.5" fill="none" stroke="#EF4444" stroke-width="2.5" stroke-dasharray="6,4"/>
-  <polyline points="68.0,215.1 83.2,223.5 98.4,232.0 113.6,240.5 128.8,248.9 144.0,257.4 159.2,265.8 174.5,265.8 189.7,274.3 204.9,282.8 220.1,282.8 235.3,291.2 250.5,291.2 265.7,291.2 280.9,291.2 296.1,299.7 311.3,299.7 326.5,299.7 341.8,299.7 357.0,299.7 372.2,308.2 387.4,308.2 402.6,308.2 417.8,308.2 433.0,308.2" fill="none" stroke="#10B981" stroke-width="3.2" stroke-linecap="round"/>
-  <text x="434" y="120" text-anchor="end" fill="#FCA5A5" class="mono" font-size="10.5">Selfish n_self = 25 (unpriced queue)</text>
-  <text x="434" y="290" text-anchor="end" fill="#6EE7B7" class="mono" font-size="10.5" font-weight="700">Pigouvian n_soc*(Λ) with toll τ*</text>
-  <text x="252" y="396" text-anchor="middle" fill="#94A3B8" class="sans" font-size="11">Arrival Rate Λ Relative to Service Rate μ = 10</text>
+  <rect x="28" y="84" width="520" height="368" rx="12" fill="#111827" stroke="#1F2937" stroke-width="1.2"/>
+  <text x="50" y="114" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="15" font-weight="700">Total Value Delivered (Higher Is Better)</text>
 
-  <!-- Right Card -->
-  <rect x="490" y="54" width="446" height="362" rx="12" fill="#111827" stroke="#1F2937"/>
-  <text x="510" y="80" fill="#E2E8F0" class="sans" font-size="12.5" font-weight="600">24-Agent Fleet Realized Welfare (2 Fan-Out Storms)</text>
-  <line x1="530" y1="345" x2="910" y2="345" stroke="#334155" stroke-width="1.2"/>
+  <line x1="74" y1="380.0" x2="524" y2="380.0" stroke="#1E293B" stroke-width="1"/>
+  <text x="66" y="384.0" text-anchor="end" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">0</text>
+  <line x1="74" y1="296.3" x2="524" y2="296.3" stroke="#1E293B" stroke-width="1"/>
+  <text x="66" y="300.3" text-anchor="end" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">30k</text>
+  <line x1="74" y1="212.6" x2="524" y2="212.6" stroke="#1E293B" stroke-width="1"/>
+  <text x="66" y="216.6" text-anchor="end" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">60k</text>
+  <line x1="74" y1="380" x2="524" y2="380" stroke="#334155" stroke-width="1.5"/>
+  <rect x="128.0" y="198.1" width="78" height="181.9" rx="6" fill="#10B981"/>
+  <text x="167.0" y="172.1" text-anchor="middle" fill="#10B981" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700">65.2k</text>
+  <text x="167.0" y="189.1" text-anchor="middle" fill="#6EE7B7" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">100% urgent kept</text>
+  <text x="167.0" y="402" text-anchor="middle" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="700">pigou</text>
+  <rect x="260.0" y="243.8" width="78" height="136.2" rx="6" fill="#EF4444"/>
+  <text x="299.0" y="217.8" text-anchor="middle" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700">48.8k</text>
+  <text x="299.0" y="234.8" text-anchor="middle" fill="#FCA5A5" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">11,295 429 retries</text>
+  <text x="299.0" y="402" text-anchor="middle" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="600">FIFO + Retries</text>
+  <rect x="392.0" y="335.3" width="78" height="44.7" rx="6" fill="#64748B"/>
+  <text x="431.0" y="309.3" text-anchor="middle" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700">16.0k</text>
+  <text x="431.0" y="326.3" text-anchor="middle" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">only 11.6% urgent</text>
+  <text x="431.0" y="402" text-anchor="middle" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="600">Static Quota</text>
+  <rect x="572" y="84" width="520" height="368" rx="12" fill="#111827" stroke="#1F2937" stroke-width="1.2"/>
+  <text x="594" y="114" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="15" font-weight="700">429 Rate-Limit Storms &amp; Why It Worked</text>
 
-  <rect x="560" y="145.0" width="72" height="200.0" rx="4" fill="#10B981"/>
-  <text x="596" y="123.0" text-anchor="middle" fill="#6EE7B7" class="mono" font-size="12" font-weight="700">65.2k</text>
-  <text x="596" y="137.0" text-anchor="middle" fill="#A7F3D0" class="mono" font-size="10">0 429s · 100% urg</text>
-  <text x="596" y="366" text-anchor="middle" fill="#F8FAFC" class="sans" font-size="12" font-weight="700">pigou</text>
-
-  <rect x="686" y="195.3" width="72" height="149.7" rx="4" fill="#EF4444"/>
-  <text x="722" y="173.3" text-anchor="middle" fill="#FCA5A5" class="mono" font-size="12" font-weight="700">48.8k</text>
-  <text x="722" y="187.3" text-anchor="middle" fill="#FECACA" class="mono" font-size="10">11,295 429s!</text>
-  <text x="722" y="366" text-anchor="middle" fill="#CBD5E1" class="sans" font-size="12">FIFO + Retry</text>
-
-  <rect x="812" y="295.9" width="72" height="49.1" rx="4" fill="#475569"/>
-  <text x="848" y="273.9" text-anchor="middle" fill="#CBD5E1" class="mono" font-size="12" font-weight="700">16.0k</text>
-  <text x="848" y="287.9" text-anchor="middle" fill="#94A3B8" class="mono" font-size="10">11.62% urg</text>
-  <text x="848" y="366" text-anchor="middle" fill="#CBD5E1" class="sans" font-size="12">Static Quota</text>
-
-  <text x="514" y="396" fill="#94A3B8" class="sans" font-size="11">Emits a per-token shadow price λ_t for a context compiler such as kantor</text>
+  <text x="594" y="159" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="700">pigou</text>
+  <text x="594" y="175" fill="#64748B" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11">Admits highest value first</text>
+  <rect x="732" y="148" width="148" height="24" rx="5" fill="#1E293B" fill-opacity="0.55"/>
+  <rect x="732" y="148" width="4.0" height="24" rx="5" fill="#10B981"/>
+  <text x="746.0" y="164" fill="#10B981" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700">0 storms</text>
+  <text x="594" y="223" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="600">Static Quota</text>
+  <text x="594" y="239" fill="#64748B" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11">Blocks urgent bursts</text>
+  <rect x="732" y="212" width="148" height="24" rx="5" fill="#1E293B" fill-opacity="0.55"/>
+  <rect x="732" y="212" width="4.0" height="24" rx="5" fill="#64748B"/>
+  <text x="746.0" y="228" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700">0 storms (drops 88% urg)</text>
+  <text x="594" y="287" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="600">FIFO + Retries</text>
+  <text x="594" y="303" fill="#64748B" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11">Accepts &amp; retries blindly</text>
+  <rect x="732" y="276" width="148" height="24" rx="5" fill="#1E293B" fill-opacity="0.55"/>
+  <rect x="732" y="276" width="139.3" height="24" rx="5" fill="#EF4444"/>
+  <text x="881.3" y="292" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700">11,295 storms</text>
+  <rect x="594" y="346" width="476" height="86" rx="8" fill="#451A03" fill-opacity="0.45" stroke="#F59E0B" stroke-width="1"/>
+  <text x="608" y="368" fill="#FCD34D" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="700">Honest Finding From scalepan (Q13 / Q15 / S2)</text>
+  <text x="608" y="388" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">1. Value-ordered queue admission drives the entire gain (703.2 vs 457.6).</text>
+  <text x="608" y="406" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">2. Dynamic tolls rose cleanly but did not alter welfare at tested values.</text>
 </svg>
