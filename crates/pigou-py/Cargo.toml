@@ -5,7 +5,7 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-description = "Python bindings for pigou: priority admission and backpressure for AI agent fleets"
+description = "Python bindings for pigou: prevent 429 retry storms across AI agent fleets using priority admission and dynamic congestion pricing"
 publish = false
 
 [lib]
