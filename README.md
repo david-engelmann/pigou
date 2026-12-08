@@ -7,6 +7,8 @@
 **Prevent 429 retry storms across AI agent fleets using priority admission and dynamic congestion pricing**
 
 [![CI](https://github.com/david-engelmann/pigou/actions/workflows/ci.yml/badge.svg)](https://github.com/david-engelmann/pigou/actions/workflows/ci.yml)
+[![crates.io](https://img.shields.io/crates/v/pigou?style=flat-square&color=F59E0B)](https://crates.io/crates/pigou)
+[![docs.rs](https://img.shields.io/docsrs/pigou?style=flat-square)](https://docs.rs/pigou)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20(abi3)-3776AB?style=flat-square&logo=python&logoColor=white)](./crates/pigou-py/pyproject.toml)
 [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-10B981?style=flat-square&logo=rust)](./crates/pigou/src/lib.rs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](./LICENSE)
@@ -85,12 +87,20 @@ print(res.admitted_ids)
 
 **Rust** (`crates/pigou`):
 
+```sh
+cargo add pigou
+```
+
+Or in `Cargo.toml`:
+
 ```toml
 [dependencies]
-pigou = { git = "https://github.com/david-engelmann/pigou" }
+pigou = "0.4"
 ```
 
 **Python 3.9+** (`crates/pigou-py`):
+
+Prebuilt wheels for Linux (`x86_64`, `aarch64`), macOS (`x86_64`, `aarch64`), and Windows (`x64`) are attached to [GitHub Releases](https://github.com/david-engelmann/pigou/releases/latest). Or build from source:
 
 ```sh
 python3 -m venv .venv
