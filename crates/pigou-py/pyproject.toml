@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "pigou"
 version = "0.4.0"
-description = "Value-ordered admission control and congestion pricing for AI agent fleets to prevent 429 retry storms"
+description = "Priority admission and backpressure for AI agent fleets"
 readme = "../../README.md"
 requires-python = ">=3.9"
 license = { file = "../../LICENSE" }
