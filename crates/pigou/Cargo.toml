@@ -6,6 +6,7 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 documentation = "https://docs.rs/pigou"
+homepage = "https://github.com/david-engelmann/pigou"
 description = "Prevent 429 retry storms across AI agent fleets using priority admission and dynamic congestion pricing"
 readme = "../../README.md"
 keywords = ["ai-agents", "rate-limiting", "congestion-control", "queueing", "admission-control"]

@@ -1,6 +1,6 @@
 <div align="center">
 
-![pigou, value-ordered queue admission to prevent 429 retry storms](./assets/banner.jpg)
+![pigou, value-ordered queue admission to prevent 429 retry storms](https://raw.githubusercontent.com/david-engelmann/pigou/main/assets/banner.jpg)
 
 # pigou
 
@@ -10,9 +10,9 @@
 [![crates.io](https://img.shields.io/crates/v/pigou?style=flat-square&color=F59E0B)](https://crates.io/crates/pigou)
 [![docs.rs](https://img.shields.io/docsrs/pigou?style=flat-square)](https://docs.rs/pigou)
 [![PyPI](https://img.shields.io/pypi/v/pigou?style=flat-square&color=3776AB)](https://pypi.org/project/pigou/)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20(abi3)-3776AB?style=flat-square&logo=python&logoColor=white)](./crates/pigou-py/pyproject.toml)
-[![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-10B981?style=flat-square&logo=rust)](./crates/pigou/src/lib.rs)
-[![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](./LICENSE)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20(abi3)-3776AB?style=flat-square&logo=python&logoColor=white)](https://github.com/david-engelmann/pigou/blob/main/crates/pigou-py/pyproject.toml)
+[![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-10B981?style=flat-square&logo=rust)](https://github.com/david-engelmann/pigou/blob/main/crates/pigou/src/lib.rs)
+[![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](https://github.com/david-engelmann/pigou/blob/main/LICENSE)
 
 [**The Problem**](#the-problem) · [**Did It Work?**](#did-it-actually-work) · [**Quickstart**](#30-second-quickstart) · [**Docs**](#install--docs)
 
@@ -30,7 +30,7 @@ During an agent fan-out storm, a blind FIFO queue admits speculative background 
 
 **Yes on fleet value (+33.6% vs FIFO) and stopping 429 storms, with a key caveat from `scalepan`: value-ordering drives the gain.**
 
-![pigou realized value and 429 prevention](./assets/money-shot.svg)
+![pigou realized value and 429 prevention](https://raw.githubusercontent.com/david-engelmann/pigou/main/assets/money-shot.svg)
 
 | Controller (24 agents, 300 epochs, 2 storms) | Realized Fleet Value | Urgent Kept | 429 Storms |
 | :--- | :--- | :--- | :--- |
@@ -80,7 +80,7 @@ print(res.admitted_ids)
 <details>
 <summary>Terminal session recording</summary>
 
-![pigou live terminal session](./assets/demo.svg)
+![pigou live terminal session](https://raw.githubusercontent.com/david-engelmann/pigou/main/assets/demo.svg)
 
 </details>
 
@@ -114,10 +114,10 @@ python3 -m venv .venv
 ```
 
 **Documentation:**
-- [How it works](./docs/how-it-works.md): How epoch clearing, base fees, and tenant caps interact
-- [Math spec](./docs/math.md): EIP-1559 fee updates, step-size stability, and Naor queueing tolls
-- [API reference](./docs/api.md): CongestionController, Naor optimizer, and Kelly bandwidth allocator
-- [Benchmark JSON](./benchmarks/results/latest.json): 24-agent congestion storm and stability test metrics
+- [How it works](https://github.com/david-engelmann/pigou/blob/main/docs/how-it-works.md): How epoch clearing, base fees, and tenant caps interact
+- [Math spec](https://github.com/david-engelmann/pigou/blob/main/docs/math.md): EIP-1559 fee updates, step-size stability, and Naor queueing tolls
+- [API reference](https://github.com/david-engelmann/pigou/blob/main/docs/api.md): CongestionController, Naor optimizer, and Kelly bandwidth allocator
+- [Benchmark JSON](https://github.com/david-engelmann/pigou/blob/main/benchmarks/results/latest.json): 24-agent congestion storm and stability test metrics
 
 ## The Agent Economics Suite
 
@@ -138,4 +138,4 @@ python3 -m venv .venv
 
 ## License
 
-MIT. Copyright (c) 2026 David Engelmann. See [LICENSE](./LICENSE).
+MIT. Copyright (c) 2026 David Engelmann. See [LICENSE](https://github.com/david-engelmann/pigou/blob/main/LICENSE).

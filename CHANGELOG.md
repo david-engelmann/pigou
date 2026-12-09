@@ -23,6 +23,14 @@ All notable changes to `pigou` are documented in this file.
   10,000-mutation `from_bytes` fuzz that must never panic. Test
   counts: **14 Rust** (4 unit + 10 integration), **10 Python**.
 
+## [0.4.1] - 2026-12-08
+
+### Fixed
+- Switched relative `README.md` asset and documentation links to canonical GitHub URLs so images and links render on `crates.io` and PyPI.
+
+### Changed
+- Added `homepage` metadata to `crates/pigou/Cargo.toml` and updated `Cargo.lock` (`serde` / `serde_core` `1.0.230`).
+
 ## [0.4.0] - 2026-11-30
 
 ### Added
