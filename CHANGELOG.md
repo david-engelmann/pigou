@@ -23,6 +23,11 @@ All notable changes to `pigou` are documented in this file.
   10,000-mutation `from_bytes` fuzz that must never panic. Test
   counts: **14 Rust** (4 unit + 10 integration), **10 Python**.
 
+## [0.4.2] - 2026-12-09
+
+### Documentation
+- Added one-line `pip install pigou` and `cargo add pigou` install commands to the top of the `README.md` quickstart, `docs/README.md`, and `docs.rs` crate docs.
+
 ## [0.4.1] - 2026-12-08
 
 ### Fixed

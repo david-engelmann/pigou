@@ -2,6 +2,13 @@
 
 This folder documents the `pigou` crate and its Python bindings. Every page names the function in [`crates/pigou/src/lib.rs`](../crates/pigou/src/lib.rs) that does the work, so you can read the code behind each statement.
 
+## Install
+
+```sh
+pip install pigou   # Python 3.9+ (prebuilt wheels)
+cargo add pigou   # Rust
+```
+
 | Page | What it covers |
 | :--- | :--- |
 | [api.md](./api.md) | Each public type and function, its inputs, its result fields and the errors it returns |

@@ -288,4 +288,4 @@ def test_tenant_budget_caps_and_snapshot_roundtrip() -> None:
 def test_version() -> None:
     import pigou
     assert isinstance(pigou.__version__, str)
-    assert pigou.__version__ == "0.4.1"
+    assert pigou.__version__ == "0.4.2"

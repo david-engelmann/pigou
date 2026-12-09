@@ -7,6 +7,14 @@
 //! GPU KV-cache blocks, and concurrent tool slots — eliminating HTTP 429 retry storms while
 //! emitting live composite token shadow prices (`lambda_t`) that plug directly into `kantor`.
 //!
+//! # Install
+//!
+//! ```sh
+//! cargo add pigou
+//! ```
+//!
+//! Python bindings are available via `pip install pigou` (`import pigou`).
+//!
 //! # Quickstart
 //!
 //! ```rust

@@ -44,6 +44,11 @@ During an agent fan-out storm, a blind FIFO queue admits speculative background 
 
 ## 30-Second Quickstart
 
+```sh
+pip install pigou   # Python 3.9+ (prebuilt wheels)
+cargo add pigou   # Rust
+```
+
 **Rust:**
 
 ```sh
