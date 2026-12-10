@@ -28,19 +28,23 @@ During an agent fan-out storm, a blind FIFO queue admits speculative background 
 
 ## Did It Actually Work?
 
-**Yes on fleet value (+33.6% vs FIFO) and stopping 429 storms, with a key caveat from `scalepan`: value-ordering drives the gain.**
+**Verdict: Loss vs value-sorted greedy admission (`-1,675.9` welfare across 5 seeds; `-----`). Role: reference / teaching implementation of EIP-1559 admission and Naor congestion tolls.**
 
-![pigou realized value and 429 prevention](https://raw.githubusercontent.com/david-engelmann/pigou/main/assets/money-shot.svg)
+![pigou vs strong simple capacity baselines](https://raw.githubusercontent.com/david-engelmann/pigou/main/assets/money-shot.svg)
 
-| Controller (24 agents, 300 epochs, 2 storms) | Realized Fleet Value | Urgent Kept | 429 Storms |
-| :--- | :--- | :--- | :--- |
-| **`pigou` (capacity + value order)** | **65,220** | **100.0%** | **0** |
-| Unpriced FIFO + Retries | 48,818 | 100.0% | **11,295** |
-| Static Per-Agent Quota | 16,017 | 11.6% | 0 |
+In the pre-registered [`scalepan` v0.5 audit](https://github.com/david-engelmann/scalepan/blob/main/docs/results.md) (5 fixed SplitMix64 seeds on the 24-agent, 300-epoch, 2-storm workload):
 
-**When it helps vs. when it does not (`scalepan` Q13/Q15/R5/S2):**
-- **What actually delivers the gain:** In `scalepan` Q13, `pigou` beats free admission (`703.2` vs `457.6` welfare/epoch) because it ranks requests by true marginal value up to capacity. Even when closing the dynamic price loop (`observe_epoch` raised price to `0.101` in S2), the price itself did not alter admission at tested task values (`[5, 50]`).
-- **Avoid tight per-tenant caps (`scalepan` Q15):** Strict per-tenant spend caps dropped welfare sharply (`703.2` down to `339.8`) by suppressing high-value bursts rather than reallocating them.
+| Controller (300 epochs, hard local cap) | Mean Welfare (5 Seeds) | Seed 0 (`20261129`) | Margin vs `pigou` (5-Seed Spread) | Rate-Limit 429s |
+| :--- | :--- | :--- | :--- | :--- |
+| **Value-sorted greedy** *(strongest baseline)* | **65,846.2** | **66,811.7** | **baseline wins by +1,675.9** (`+1,591.6` to `+1,727.8`) | **0** |
+| **`pigou` (EIP-1559 + tips)** | 64,170.3 | 65,220.1 | **`-1,675.9`** (`-1,727.8` to `-1,591.6`, `-----`) | **0** |
+| Drop-overflow FIFO (no retry decay) | 64,130.4 | 65,182.3 | `+39.9` (`pigou` minus FIFO) | **0** |
+| Retrying FIFO (old retry-storm baseline) | 48,306.7 | 48,818.3 | `+15,863.6` | 11,295 (seed 0) |
+
+**Assumptions & honest takeaways:**
+- **`0` 429 errors is NOT unique to congestion pricing:** Any local capacity guard that checks `used + demand <= cap` before dispatch gets `0` rate-limit errors (`drop_overflow_fifo` and `value_sorted_greedy` both hit `0`).
+- **Dynamic tolls and tenant caps did not add welfare (`scalepan` Q13/Q15/S2):** Closing `observe_epoch` raised the price to `0.101`, which did not bind task values (`[5, 50]`), Naor tolls recovered `0.0000`-`0.0002` deadweight loss on tested queues, and strict tenant caps (`12.0`) dropped welfare from `703.2` to `339.8`.
+- **When to use it:** Treat `pigou` as a reference implementation of EIP-1559 dual-price updates, Naor tolls, and Kelly sharing; in a centralized gateway queue, plain value-sorted admission beats it.
 
 ## 30-Second Quickstart
 
