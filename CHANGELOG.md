@@ -2,6 +2,12 @@
 
 All notable changes to `pigou` are documented in this file.
 
+## [0.4.3] - 2026-12-10
+
+### Changed
+- Updated `README.md` (`Did It Actually Work`) and `assets/money-shot.svg` with strong-baseline `scalepan` v0.5 margins, multi-seed spreads, and honest verdicts.
+- Removed the redundant `package.homepage` key from `crates/pigou/Cargo.toml` to eliminate the Cargo manifest warning.
+
 ## [Unreleased]
 
 ### Changed
@@ -9,7 +15,7 @@ All notable changes to `pigou` are documented in this file.
 - Upgraded `pigou-py` Python bindings from `pyo3 0.24` to `pyo3 0.30.1` (`abi3-py39`), added `docs/` API reference and index, and refreshed `assets/demo.svg` via `docs/demo/capture.py`.
 
 ### Added
-- Phase 1 correctness hardening (brief §5, gates G1–G4):
+- Phase 1 correctness hardening (brief §5, gates G1-G4):
   `crates/pigou/tests/phase1_oracles.rs` (10 tests) checks the Naor
   schedule against a brute-force stationary-distribution welfare
   computation on 200 random instances (for rho << 1 the welfare
