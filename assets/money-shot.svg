@@ -1,52 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 480" width="1120" height="480" role="img" aria-label="pigou realized value and 429 prevention">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 480" width="1120" height="480" role="img" aria-label="pigou v0.5 honest comparison vs simple baselines">
   <rect width="1120" height="480" rx="16" fill="#0B1120"/>
-  <text x="28" y="38" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="20" font-weight="700">pigou: +34% Higher Fleet Value and Zero 429 Rate-Limit Storms</text>
-  <text x="28" y="61" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13">24 agents across 300 epochs with 2 fan-out traffic storms (benchmarks/results/latest.json)</text>
-  <rect x="795" y="20" width="297" height="32" rx="16" fill="#064E3B" fill-opacity="0.55" stroke="#10B981" stroke-width="1.2"/>
-  <text x="943.5" y="40" text-anchor="middle" fill="#6EE7B7" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="0.4">+33.6% VALUE · 0 RATE-LIMIT STORMS</text>
-
+  <text x="28" y="38" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="19.5" font-weight="700">pigou: Loses to Simple Value-Sorted Greedy Admission (-1,676)</text>
+  <text x="28" y="61" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12.5">scalepan v0.5 (5 seeds, 24 agents x 300 epochs): reference implementation</text>
+  <rect x="870" y="20" width="222" height="32" rx="16" fill="#7F1D1D" fill-opacity="0.6" stroke="#EF4444" stroke-width="1.2"/>
+  <text x="981" y="40" text-anchor="middle" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700">VERDICT: LOSS</text>
   <rect x="28" y="84" width="520" height="368" rx="12" fill="#111827" stroke="#1F2937" stroke-width="1.2"/>
-  <text x="50" y="114" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="15" font-weight="700">Total Value Delivered (Higher Is Better)</text>
-
-  <line x1="74" y1="380.0" x2="524" y2="380.0" stroke="#1E293B" stroke-width="1"/>
-  <text x="66" y="384.0" text-anchor="end" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">0</text>
-  <line x1="74" y1="296.3" x2="524" y2="296.3" stroke="#1E293B" stroke-width="1"/>
-  <text x="66" y="300.3" text-anchor="end" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">30k</text>
-  <line x1="74" y1="212.6" x2="524" y2="212.6" stroke="#1E293B" stroke-width="1"/>
-  <text x="66" y="216.6" text-anchor="end" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">60k</text>
-  <line x1="74" y1="380" x2="524" y2="380" stroke="#334155" stroke-width="1.5"/>
-  <rect x="128.0" y="198.1" width="78" height="181.9" rx="6" fill="#10B981"/>
-  <text x="167.0" y="172.1" text-anchor="middle" fill="#10B981" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700">65.2k</text>
-  <text x="167.0" y="189.1" text-anchor="middle" fill="#6EE7B7" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">100% urgent kept</text>
-  <text x="167.0" y="402" text-anchor="middle" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="700">pigou</text>
-  <rect x="260.0" y="243.8" width="78" height="136.2" rx="6" fill="#EF4444"/>
-  <text x="299.0" y="217.8" text-anchor="middle" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700">48.8k</text>
-  <text x="299.0" y="234.8" text-anchor="middle" fill="#FCA5A5" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">11,295 429 retries</text>
-  <text x="299.0" y="402" text-anchor="middle" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="600">FIFO + Retries</text>
-  <rect x="392.0" y="335.3" width="78" height="44.7" rx="6" fill="#64748B"/>
-  <text x="431.0" y="309.3" text-anchor="middle" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700">16.0k</text>
-  <text x="431.0" y="326.3" text-anchor="middle" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">only 11.6% urgent</text>
-  <text x="431.0" y="402" text-anchor="middle" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="600">Static Quota</text>
+  <text x="50" y="114" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="14.5" font-weight="700">Mean Realized Fleet Welfare (5 Seeds)</text>
+  <text x="50" y="160" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="700">Value-Sorted Greedy</text>
+  <text x="50" y="176" fill="#64748B" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11">Strongest simple baseline</text>
+  <rect x="215" y="148" width="195" height="22" rx="5" fill="#1E293B" fill-opacity="0.6"/>
+  <rect x="215" y="148" width="195.0" height="22" rx="5" fill="#10B981"/>
+  <text x="418" y="163" fill="#10B981" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700">65,846</text>
+  <text x="50" y="225" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="700">pigou (EIP-1559)</text>
+  <text x="50" y="241" fill="#64748B" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11">Value + tips minus fees</text>
+  <rect x="215" y="213" width="195" height="22" rx="5" fill="#1E293B" fill-opacity="0.6"/>
+  <rect x="215" y="213" width="190.0" height="22" rx="5" fill="#EF4444"/>
+  <text x="418" y="228" fill="#EF4444" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700">64,170 (-1,676)</text>
+  <text x="50" y="290" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="700">Drop-Overflow FIFO</text>
+  <text x="50" y="306" fill="#64748B" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11">No retry decay/overhead</text>
+  <rect x="215" y="278" width="195" height="22" rx="5" fill="#1E293B" fill-opacity="0.6"/>
+  <rect x="215" y="278" width="189.9" height="22" rx="5" fill="#64748B"/>
+  <text x="418" y="293" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700">64,130</text>
+  <text x="50" y="355" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="700">Retrying FIFO (old)</text>
+  <text x="50" y="371" fill="#64748B" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11">Unbounded retry storm</text>
+  <rect x="215" y="343" width="195" height="22" rx="5" fill="#1E293B" fill-opacity="0.6"/>
+  <rect x="215" y="343" width="143.1" height="22" rx="5" fill="#475569"/>
+  <text x="418" y="358" fill="#475569" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700">48,307</text>
   <rect x="572" y="84" width="520" height="368" rx="12" fill="#111827" stroke="#1F2937" stroke-width="1.2"/>
-  <text x="594" y="114" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="15" font-weight="700">429 Rate-Limit Storms &amp; Why It Worked</text>
-
-  <text x="594" y="159" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="700">pigou</text>
-  <text x="594" y="175" fill="#64748B" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11">Admits highest value first</text>
-  <rect x="732" y="148" width="148" height="24" rx="5" fill="#1E293B" fill-opacity="0.55"/>
-  <rect x="732" y="148" width="4.0" height="24" rx="5" fill="#10B981"/>
-  <text x="746.0" y="164" fill="#10B981" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700">0 storms</text>
-  <text x="594" y="223" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="600">Static Quota</text>
-  <text x="594" y="239" fill="#64748B" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11">Blocks urgent bursts</text>
-  <rect x="732" y="212" width="148" height="24" rx="5" fill="#1E293B" fill-opacity="0.55"/>
-  <rect x="732" y="212" width="4.0" height="24" rx="5" fill="#64748B"/>
-  <text x="746.0" y="228" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700">0 storms (drops 88% urg)</text>
-  <text x="594" y="287" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="600">FIFO + Retries</text>
-  <text x="594" y="303" fill="#64748B" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11">Accepts &amp; retries blindly</text>
-  <rect x="732" y="276" width="148" height="24" rx="5" fill="#1E293B" fill-opacity="0.55"/>
-  <rect x="732" y="276" width="139.3" height="24" rx="5" fill="#EF4444"/>
-  <text x="881.3" y="292" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700">11,295 storms</text>
-  <rect x="594" y="346" width="476" height="86" rx="8" fill="#451A03" fill-opacity="0.45" stroke="#F59E0B" stroke-width="1"/>
-  <text x="608" y="368" fill="#FCD34D" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="700">Honest Finding From scalepan (Q13 / Q15 / S2)</text>
-  <text x="608" y="388" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">1. Value-ordered queue admission drives the entire gain (703.2 vs 457.6).</text>
-  <text x="608" y="406" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">2. Dynamic tolls rose cleanly but did not alter welfare at tested values.</text>
+  <text x="594" y="114" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="14.5" font-weight="700">What Actually Happened (scalepan v0.5 + Q13/Q15)</text>
+  <rect x="594" y="138" width="476" height="58" rx="8" fill="#0F172A" stroke="#1E293B" stroke-width="1"/>
+  <text x="608" y="157" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700">LOSS</text>
+  <text x="688" y="157" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="700">Beaten by plain sort (-----)</text>
+  <text x="608" y="179" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">Value-sorted greedy beats pigou by +1,592 to +1,728 on 5/5 seeds.</text>
+  <rect x="594" y="212" width="476" height="58" rx="8" fill="#0F172A" stroke="#1E293B" stroke-width="1"/>
+  <text x="608" y="231" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700">NOTE</text>
+  <text x="688" y="231" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="700">0 429s holds for ANY local check</text>
+  <text x="608" y="253" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">Drop-overflow FIFO and greedy both achieve 0 rate-limit errors.</text>
+  <rect x="594" y="286" width="476" height="58" rx="8" fill="#0F172A" stroke="#1E293B" stroke-width="1"/>
+  <text x="608" y="305" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700">CAVEAT</text>
+  <text x="688" y="305" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="700">Dynamic pricing did not bind (S2)</text>
+  <text x="608" y="327" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">Observed fees reached 0.101 vs values 5-50; tenant caps cut welfare.</text>
+  <text x="594" y="428" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11.5">Strongest baseline: value-sorted greedy with local capacity check.</text>
 </svg>
