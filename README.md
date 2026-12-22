@@ -44,6 +44,7 @@ In the pre-registered [`scalepan` v0.5 audit](https://github.com/david-engelmann
 **Assumptions & honest takeaways:**
 - **`0` 429 errors is NOT unique to congestion pricing:** Any local capacity guard that checks `used + demand <= cap` before dispatch gets `0` rate-limit errors (`drop_overflow_fifo` and `value_sorted_greedy` both hit `0`).
 - **Dynamic tolls and tenant caps did not add welfare (`scalepan` Q13/Q15/S2):** Closing `observe_epoch` raised the price to `0.101`, which did not bind task values (`[5, 50]`), Naor tolls recovered `0.0000`-`0.0002` deadweight loss on tested queues, and strict tenant caps (`12.0`) dropped welfare from `703.2` to `339.8`.
+- **Q17 stability check (`scalepan` `externality_stability.json`):** Elasticity at S2's operating point is identically `0.0` (minimum value density `0.3467` exceeds price peak `0.10064`), so the package classifiers refuse `0.0` and the registered theory step-size arms are unmeasurable while step `0.125` reproduces `624.04`/epoch.
 - **When to use it:** Treat `pigou` as a reference implementation of EIP-1559 dual-price updates, Naor tolls, and Kelly sharing; in a centralized gateway queue, plain value-sorted admission beats it.
 
 ## 30-Second Quickstart
@@ -143,7 +144,8 @@ python3 -m venv .venv
 | [`vickrey`](https://github.com/david-engelmann/vickrey) | Pick the best agent bid and verify delivery using truthful VCG auctions and refundable deposits |
 | [`kamenica`](https://github.com/david-engelmann/kamenica) | Compress agent telemetry and audit misleading summaries using rational inattention and Bayesian persuasion |
 | [`walras`](https://github.com/david-engelmann/walras) | Allocate shared GPU, token, and review budgets across agent teams using Fisher market equilibrium |
-| [`scalepan`](https://github.com/david-engelmann/scalepan) | Pre-registered benchmark suite comparing agent-economics libraries against strong simple baselines on shared random streams |
+| [`cambist`](https://github.com/david-engelmann/cambist) | Unified v1.0.0 umbrella crate (`cargo add cambist`, `pip install cambist`), 6-stage `ClearingFloor`, and [live WASM playground](https://david-engelmann.github.io/cambist/) |
+| [`scalepan`](https://github.com/david-engelmann/scalepan) | Pre-registered benchmark suite and [static empirical report site](https://david-engelmann.github.io/scalepan/) comparing agent-economics libraries against strong simple baselines on shared random streams |
 
 ## License
 

@@ -2,6 +2,10 @@
 
 All notable changes to `pigou` are documented in this file.
 
+## Unreleased
+
+- Suite hygiene: added `deny.toml`, set crate `homepage` to `https://david-engelmann.github.io/scalepan/`, documented `scalepan` Q17 (`externality_stability.json`, elasticity=0.0 unmeasurable as registered), linked `cambist v1.0.0` + live WASM playground and the `scalepan` empirical report site, and decoupled `macos` from blocking GitHub Release creation in `release.yml`.
+
 ## [0.4.3] - 2026-12-10
 
 ### Changed

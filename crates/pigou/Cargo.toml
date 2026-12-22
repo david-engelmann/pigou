@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
+homepage.workspace = true
 documentation = "https://docs.rs/pigou"
 description = "Prevent 429 retry storms across AI agent fleets using priority admission and dynamic congestion pricing"
 readme = "../../README.md"
